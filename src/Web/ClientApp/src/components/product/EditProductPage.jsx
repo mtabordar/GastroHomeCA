@@ -26,7 +26,7 @@ export function EditProductPage() {
     const fetchProduct = async () => {
       try {
         setLoading(true);
-        const productsClient = new ProductsClient(null, httpClient());
+        const productsClient = new ProductsClient(null, httpClient);
         const product = await productsClient.productsGET(parseInt(id));
         setFormData({
           Name: product.name || '',
@@ -76,7 +76,7 @@ export function EditProductPage() {
     setIsSubmitting(true);
 
     try {
-      const productsClient = new ProductsClient(null, httpClient());
+      const productsClient = new ProductsClient(null, httpClient);
       await productsClient.updateProduct(parseInt(id), {
         id: parseInt(id),
         name: formData.Name,

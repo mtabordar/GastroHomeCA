@@ -11,11 +11,10 @@ export function ViewProductPage() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [productsClient, setProductsClient] = useState(null);
 
   useEffect(() => {
-    setProductsClient(new ProductsClient(null, httpClient()));
-    
+    const productsClient = new ProductsClient(null, httpClient);
+
     const fetchProduct = async () => {
       try {
         setLoading(true);
@@ -30,7 +29,7 @@ export function ViewProductPage() {
     };
 
     fetchProduct();
-  }, [id, productsClient]);
+  }, [id]);
 
   const handleDelete = async () => {
     if (!confirm('Are you sure you want to delete this product?')) {
@@ -38,7 +37,7 @@ export function ViewProductPage() {
     }
 
     try {
-      const productsClient = new ProductsClient(null, httpClient());
+      const productsClient = new ProductsClient(null, httpClient);
       await productsClient.productsDELETE(parseInt(id));
       navigate('/product');
     } catch (err) {
