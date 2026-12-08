@@ -3,11 +3,9 @@
 using System.Reflection;
 using GastroHomeCA.Application.Common.Interfaces;
 using GastroHomeCA.Domain.Entities;
-using GastroHomeCA.Infrastructure.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IApplicationDbContext
+public class ApplicationDbContext : DbContext, IApplicationDbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
 

@@ -2,7 +2,6 @@ import React, { Component } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import AppRoutes from './AppRoutes';
 import { Layout } from './components/Layout';
-import { AuthProvider } from './components/api-authorization/AuthContext';
 import { ThemeProvider } from './components/ThemeContext';
 
 export default class App extends Component {
@@ -11,7 +10,6 @@ export default class App extends Component {
   render() {
     return (
       <ThemeProvider>
-      <AuthProvider>
         <Layout>
         <Routes>
           {AppRoutes.map((route, index) => {
@@ -20,7 +18,6 @@ export default class App extends Component {
           })}
         </Routes>
         </Layout>
-      </AuthProvider>
       </ThemeProvider>
     );
   }

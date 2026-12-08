@@ -1,22 +1,129 @@
 using GastroHomeCA.Web.AcceptanceTests.Pages;
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace GastroHomeCA.Web.AcceptanceTests.Features;
 
 [Collection("AcceptanceTests")]
 public class ProductTests
 {
+    private readonly HttpClient _apiClient;
     private readonly IPage _page;
 
     public ProductTests()
     {
+        _apiClient = AspireSetup.App.CreateHttpClient(Services.WebApi);
+
         var context = PlaywrightSetup.Browser.NewContextAsync().Result;
         _page = context.NewPageAsync().Result;
     }
 
     [Fact]
-    public async Task List_Products_Should_Display_Products()
+    public async Task Create_Product_First_Should_Return_Created_Status()
     {
-        await _page.GotoAsync("http://localhost:5173");
+        var product = new
+        {
+            name = "Test Product 1",
+            category = "Test Category 1",
+            barcode = "123456789012",
+            currentPrice = 19.99m
+        };
+
+        var response = await _apiClient.PostAsJsonAsync("/api/Products", product);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        response.Headers.Location.ShouldNotBeNull();
+
+        var createdId = await response.Content.ReadFromJsonAsync<int>();
+        createdId.ShouldNotBe(0);
+    }
+
+    [Fact]
+    public async Task Create_Product_Second_Should_Return_Created_Status()
+    {
+        var product = new
+        {
+            name = "Test Product 2",
+            category = "Test Category 2",
+            barcode = "987654321098",
+            currentPrice = 29.99m
+        };
+
+        var response = await _apiClient.PostAsJsonAsync("/api/Products", product);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        response.Headers.Location.ShouldNotBeNull();
+
+        var createdId = await response.Content.ReadFromJsonAsync<int>();
+        createdId.ShouldNotBe(0);
+    }
+
+    [Fact]
+    public async Task List_Products_Should_Return_All_Products()
+    {
+        var response = await _apiClient.GetAsync("/api/Products");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var products = await response.Content.ReadFromJsonAsync<List<JsonElement>>();
+        products.ShouldNotBeNull();
+        products!.Count.ShouldBeGreaterThanOrEqualTo(2);
+    }
+
+    [Fact]
+    public async Task Edit_Product_Should_Update_Product()
+    {
+        var listResponse = await _apiClient.GetAsync("/api/Products");
+        var products = await listResponse.Content.ReadFromJsonAsync<List<JsonElement>>();
+        products.ShouldNotBeNull();
+        products.Count.ShouldBeGreaterThanOrEqualTo(1);
+
+        var product = products.First();
+        var productId = product.GetProperty("id").GetInt32();
+        var newName = "Updated Product " + productId;
+
+        var updateProduct = new
+        {
+            id = productId,
+            name = newName,
+            category = product.GetProperty("category").GetString(),
+            barcode = product.GetProperty("barcode").ValueKind == JsonValueKind.Null ? null : product.GetProperty("barcode").GetString(),
+            currentPrice = product.GetProperty("currentPrice").GetDecimal()
+        };
+
+        var response = await _apiClient.PutAsJsonAsync($"/api/Products/{productId}", updateProduct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var updatedProduct = await _apiClient.GetFromJsonAsync<JsonElement>($"/api/Products/{productId}");
+        updatedProduct.ValueKind.ShouldNotBe(JsonValueKind.Undefined);
+        updatedProduct.GetProperty("name").GetString().ShouldBe(newName);
+    }
+
+    [Fact]
+    public async Task Delete_Product_Should_Return_NoContent()
+    {
+        var listResponse = await _apiClient.GetAsync("/api/Products");
+        var products = await listResponse.Content.ReadFromJsonAsync<List<JsonElement>>();
+        products.ShouldNotBeNull();
+        products.Count.ShouldBeGreaterThanOrEqualTo(1);
+
+        var product = products.First();
+        var productId = product.GetProperty("id").GetInt32();
+
+        var response = await _apiClient.DeleteAsync($"/api/Products/{productId}");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var getResponse = await _apiClient.GetAsync($"/api/Products/{productId}");
+        getResponse.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task List_Products_Should_Display_Products_On_Frontend()
+    {
+        await _page.GotoAsync(BasePage.BaseUrl);
         await _page.WaitForSelectorAsync(".app-container");
 
         var products = await _page.QuerySelectorAllAsync(".product-card");
@@ -27,9 +134,9 @@ public class ProductTests
     }
 
     [Fact]
-    public async Task Add_Product_Should_Create_Product()
+    public async Task Add_Product_Should_Create_Product_On_Frontend()
     {
-        await _page.GotoAsync("http://localhost:5173");
+        await _page.GotoAsync(BasePage.BaseUrl);
         await _page.WaitForSelectorAsync(".app-container");
 
         await _page.ClickAsync("button:has-text('Add Product')");
@@ -59,7 +166,7 @@ public class ProductTests
     [Fact]
     public async Task View_Product_Details_Should_Display_Product_Information()
     {
-        await _page.GotoAsync("http://localhost:5173");
+        await _page.GotoAsync(BasePage.BaseUrl);
         await _page.WaitForSelectorAsync(".app-container");
 
         var firstProduct = await _page.QuerySelectorAsync(".product-card");
@@ -76,9 +183,9 @@ public class ProductTests
     }
 
     [Fact]
-    public async Task Update_Product_Should_Modify_Product_Data()
+    public async Task Update_Product_Should_Modify_Product_Data_On_Frontend()
     {
-        await _page.GotoAsync("http://localhost:5173");
+        await _page.GotoAsync(BasePage.BaseUrl);
         await _page.WaitForSelectorAsync(".app-container");
 
         var firstProduct = await _page.QuerySelectorAsync(".product-card");
@@ -108,9 +215,9 @@ public class ProductTests
     }
 
     [Fact]
-    public async Task Delete_Product_Should_Remove_Product_From_List()
+    public async Task Delete_Product_Should_Remove_Product_From_List_On_Frontend()
     {
-        await _page.GotoAsync("http://localhost:5173");
+        await _page.GotoAsync(BasePage.BaseUrl);
         await _page.WaitForSelectorAsync(".app-container");
 
         var firstProduct = await _page.QuerySelectorAsync(".product-card");

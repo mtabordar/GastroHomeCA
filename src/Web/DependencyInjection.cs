@@ -1,7 +1,6 @@
 using Azure.Identity;
 using GastroHomeCA.Application.Common.Interfaces;
 using GastroHomeCA.Infrastructure.Data;
-using GastroHomeCA.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -11,8 +10,6 @@ public static class DependencyInjection
     public static void AddWebServices(this IHostApplicationBuilder builder)
     {
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-
-        builder.Services.AddScoped<IUser, CurrentUser>();
 
         builder.Services.AddHttpContextAccessor();
 
@@ -27,7 +24,6 @@ public static class DependencyInjection
         builder.Services.AddOpenApi(options =>
         {
             options.AddOperationTransformer<ApiExceptionOperationTransformer>();
-            options.AddOperationTransformer<IdentityApiOperationTransformer>();
         });
 
         builder.Services.AddCors();

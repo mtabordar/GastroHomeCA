@@ -1,27 +1,5 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from './api-authorization/AuthContext';
+import { Link } from 'react-router-dom';
 import { ThemeToggle } from './ThemeToggle';
-
-function AuthLinks() {
-  const { isAuthenticated, logout } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogout = async (e) => {
-    e.preventDefault();
-    await logout();
-    navigate('/login');
-  };
-
-  if (isAuthenticated) {
-    return <li><a href="#" onClick={handleLogout}>Log out</a></li>;
-  }
-  return (
-    <>
-      <li><Link to="/login">Log in</Link></li>
-      <li><Link to="/register">Register</Link></li>
-    </>
-  );
-}
 
 export function NavMenu() {
   return (
@@ -37,8 +15,6 @@ export function NavMenu() {
           <li><Link to="/products">Products</Link></li>
         </ul>
         <ul>
-          <AuthLinks />
-          <li aria-hidden="true" className="nav-separator"></li>
           <li><ThemeToggle /></li>
         </ul>
       </nav>

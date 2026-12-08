@@ -1,9 +1,5 @@
-using GastroHomeCA.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace GastroHomeCA.Application.FunctionalTests.Infrastructure;
 
@@ -13,18 +9,5 @@ public class WebApiFactory(string connectionString) : WebApplicationFactory<Prog
     {
         builder
             .UseSetting("ConnectionStrings:GastroHomeCADb", connectionString);
-
-        builder.ConfigureTestServices(services =>
-        {
-            services
-                .RemoveAll<IUser>()
-                .AddTransient(provider =>
-                {
-                    var mock = new Mock<IUser>();
-                    // mock.SetupGet(x => x.Roles).Returns(TestApp.GetRoles());
-                    // mock.SetupGet(x => x.Id).Returns(TestApp.GetUserId());
-                    return mock.Object;
-                });
-        });
     }
 }
