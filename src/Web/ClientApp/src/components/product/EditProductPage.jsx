@@ -57,7 +57,7 @@ export function EditProductPage() {
       newErrors.CurrentPrice = 'Price cannot be negative';
     }
 
-    const barcodePattern = /^[0-9\s\-]*$/;
+    const barcodePattern = /^[0-9\s-]*$/;
     if (formData.Barcode && !barcodePattern.test(formData.Barcode)) {
       newErrors.Barcode = 'Barcode must contain only numbers, spaces, and dashes';
     }

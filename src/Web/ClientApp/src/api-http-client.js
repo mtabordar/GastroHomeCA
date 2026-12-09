@@ -1,5 +1,3 @@
-/* eslint-disable */
-/* tslint:disable */
 /**
  * HTTP Client Singleton for API calls
  * Matches the interface expected by NSwag-generated clients
