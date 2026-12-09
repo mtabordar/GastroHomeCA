@@ -7,13 +7,14 @@ This project uses [Vite](https://vitejs.dev/) with React 19 and TypeScript.
 ### `npm start`
 
 Runs the app in development mode with hot module replacement.
-Opens at [https://localhost:44447](https://localhost:44447).
+Generates the NSwag API client first (`prestart`), then starts Vite on the port defined by the `PORT` environment variable.
 
-The development server proxies API requests to the ASP.NET Core backend.
+The development server proxies API requests to the ASP.NET Core backend at `http://localhost:5073`.
 
 ### `npm run build`
 
 Builds the app for production to the `build` folder.
+Generates the NSwag API client first (`prebuild`).
 Optimizes the build for best performance.
 
 ### `npm run preview`
@@ -22,7 +23,11 @@ Previews the production build locally.
 
 ### `npm run lint`
 
-Runs ESLint on the src directory.
+Runs ESLint 9 (flat config, `eslint.config.js`) on the src directory.
+
+### `npm run generate-api`
+
+Regenerates the TypeScript API client from the backend OpenAPI document using NSwag (`nswag run /runtime:Net100`).
 
 ## Project Structure
 
@@ -51,7 +56,7 @@ const apiUrl = import.meta.env.VITE_API_URL;
 ## HTTPS Configuration
 
 The development server uses ASP.NET Core development certificates for HTTPS.
-Run `npm start` to automatically set up certificates via `aspnetcore-https.js`.
+Run `npm start` to automatically set up certificates via `aspnetcore-https.cjs`.
 
 ## Learn More
 

@@ -8,16 +8,20 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 ## Estado Actual
 
 ### ✅ Implementados
-- **Gestión de Productos:** Crear, editar y eliminar productos (nombre, categoría, código de barras, precio actual)
-- **Listas de Compras:** Crear listas de compras con nombre, agregar productos, marcar como comprados, cantidad y notas
-- **Listas de Tareas:** Crear listas de tareas con prioridades
-- **Autenticación:** Registro, inicio y cierre de sesión de usuarios
+- **Gestión de Productos:** Crear, editar y eliminar productos (nombre, categoría, código de barras, precio actual), con validación de códigos de barras duplicados
+
+### 🔲 En progreso
+- **Listas de Compras:** Crear listas de compras con nombre, agregar productos, marcar como comprados, cantidad y notas (estructura de carpetas creada en `src/Application/ShoppingLists`, sin implementar)
 
 ### 🔲 Pendientes
 - Historial de precios
 - Viajes de compra
 - Historial de compras
 - Recomendaciones inteligentes
+
+### ❌ Removidas
+- **Listas de Tareas:** Removidas del proyecto (commit e7e222e)
+- **Autenticación:** API de usuarios y autenticación removidas (commit ee03bc2)
 
 ---
 
@@ -32,7 +36,6 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 
 ### Funcionalidades Pendientes
 - **Historial de Precios:** Registrar y visualizar cómo ha cambiado el precio de cada producto a lo largo del tiempo
-- **Código de Barras:** Buscar productos existentes por código de barras para evitar duplicados
 - **Gestión de Categorías:** Organizar productos por categorías predefinidas en lugar de texto libre
 - **Control de Inventario:** Registrar cantidad disponible de cada producto
 
@@ -88,16 +91,17 @@ Sugerir productos para comprar basándose en el historial y patrones del usuario
 
 ## 5. Mejoras a Funcionalidades Existentes
 
-### Listas de Compras ✅
+### Listas de Compras 🔲 (en progreso)
 - Crear listas de compras con nombre
 - Agregar productos a la lista de compra
 - Marcar productos como comprados
 - Lista de compras persistente entre viajes
 - Cantidad y notas por producto
 
-### Autenticación
-- Perfiles de usuario con preferencias
-- Configuración de moneda y unidad de medida
+### Autenticación ❌ (removida)
+- La autenticación fue removida del proyecto; si se retoma en el futuro, incluir:
+  - Perfiles de usuario con preferencias
+  - Configuración de moneda y unidad de medida
 
 ---
 

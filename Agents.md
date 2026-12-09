@@ -24,11 +24,10 @@ This document provides essential context for new sessions to understand the proj
 ```
 Domain/
 ├── Entities/           # Domain entities (Product.cs)
-├── Common/             # BaseEntity, BaseAuditableEntity, shared domain concepts
-├── Events/             # Domain event definitions
+├── Common/             # BaseEntity, BaseAuditableEntity, BaseEvent, ValueObject
+├── Events/             # Domain event definitions (empty, placeholder)
 ├── ValueObjects/       # Immutable value objects (Colour.cs)
-├── Enums/              # Enumeration types (PriorityLevel.cs)
-├── Constants/          # Global constants (Roles.cs)
+├── Enums/              # Enumeration types (empty, placeholder)
 └── Exceptions/         # Domain exceptions
 ```
 
@@ -36,42 +35,39 @@ Domain/
 ```
 Application/
 ├── Common/
-│   ├── Interfaces/     # IApplicationDbContext, ISender, ICurrentUser, IIdentityService
+│   ├── Interfaces/     # IApplicationDbContext
 │   ├── DTOs/           # CreateProductDto, ProductDto, etc.
-│   ├── Behaviours/     # MediatR pipeline behaviors (AuthorizationBehaviour)
+│   ├── Behaviours/     # MediatR pipeline behaviors (Logging, Performance, Validation, UnhandledException)
 │   ├── Exceptions/     # NotFoundException, ValidationException, etc.
-│   ├── Models/         # Result<T>, LookupDto
-│   └── Security/       # AuthorizeAttribute
+│   └── Models/         # Result<T>, LookupDto
 ├── Product/            # Product feature
 │   ├── Commands/       # CreateProductCommand, UpdateProductCommand
 │   ├── Queries/        # GetProductByIdQuery, ListProductsQuery
 │   └── Mappings/       # ProductMappings.cs
+├── ShoppingLists/      # Shopping lists feature (scaffolded, not yet implemented)
+├── ShoppingListItems/  # Shopping list items feature (scaffolded, not yet implemented)
 └── Common/             # Shared application concerns
 ```
 
 ### Infrastructure (`src/Infrastructure/`)
 ```
 Infrastructure/
-├── Data/               # ApplicationDbContext, migrations
-│   ├── Configurations/ # Entity configurations (ProductConfiguration, etc.)
-│   └── Interceptors/   # AuditableEntityInterceptor, DispatchDomainEventsInterceptor
-├── Services/           # External service implementations
-└── Identity/           # ASP.NET Core Identity (ApplicationUser, IdentityService)
+└── Data/               # ApplicationDbContext, migrations
+    ├── Configurations/ # Entity configurations (ProductConfiguration, etc.)
+    └── Interceptors/   # AuditableEntityInterceptor, DispatchDomainEventsInterceptor
 ```
 
 ### Web (`src/Web/`)
 ```
 Web/
 ├── Endpoints/          # IEndpointGroup implementations (auto-discovered)
-│   ├── Products.cs
-│   ├── Users.cs
+│   └── Products.cs
 ├── ClientApp/          # React frontend (Vite + NSwag)
 │   ├── src/
-│   │   ├── components/ # React components (ProductListPage, etc.)
+│   │   ├── components/ # React components (product/, Layout, NavMenu, ThemeToggle)
 │   │   ├── web-api-client.ts  # NSwag-generated TypeScript API client
 │   │   └── api-http-client.js # HTTP client wrapper
 ├── Infrastructure/     # WebApplicationExtensions.MapEndpoints()
-├── Services/           # CurrentUser implementation
 └── Data/               # SQLite database (GastroHomeCA.db)
 ```
 
@@ -200,7 +196,7 @@ public static class ProductMappings
 | Layer | NuGet Packages |
 |-------|---------------|
 | **Domain** | None (pure) |
-| **Application** | MediatR, FluentValidation, AutoMapper (for maps) |
+| **Application** | MediatR, FluentValidation, AutoMapper (registered in DI; prefer static method mappings) |
 | **Infrastructure** | Microsoft.EntityFrameworkCore, EntityFrameworkCore.Sqlite |
 | **Web** | Scalar.AspNetCore (OpenAPI docs), NSwag |
 
@@ -245,7 +241,7 @@ public static class ProductMappings
 Uses `AddApplicationServices()` in `Application/DependencyInjection.cs`:
 - Auto-registers MediatR from assembly
 - Auto-registers validators from assembly
-- Registers AutoMapper profiles
+- Registers AutoMapper (legacy; new mappings should use static methods)
 
 ### Infrastructure Layer
 Uses `AddInfrastructureServices()` in `Infrastructure/DependencyInjection.cs`:
@@ -273,12 +269,16 @@ This discovers all `IEndpointGroup` implementations and registers them as route 
 
 ## 🧪 Testing Structure
 
+All test projects use **xUnit** (migrated from NUnit).
+
 | Test Type | Location | Purpose |
 |-----------|----------|---------|
 | Domain Unit Tests | `tests/Domain.UnitTests/` | Entity behavior, validation |
 | Application Unit Tests | `tests/Application.UnitTests/` | Handler logic, validation |
+| Application Functional Tests | `tests/Application.FunctionalTests/` | In-memory functional tests |
 | Integration Tests | `tests/Infrastructure.IntegrationTests/` | EF Core, DB operations |
-| Acceptance Tests | `tests/Web.AcceptanceTests/` | E2E API flows |
+| Acceptance Tests | `tests/Web.AcceptanceTests/` | E2E API flows (SpecFlow + Playwright) |
+| Test App Host | `tests/TestAppHost/` | Aspire host for integration tests |
 
 ---
 
@@ -287,9 +287,6 @@ This discovers all `IEndpointGroup` implementations and registers them as route 
 ```csharp
 // Application
 IApplicationDbContext          // Database access
-ISender                        // MediatR sender
-ICurrentUser                   // Current user context
-IIdentityService              // Identity service
 
 // Domain
 BaseEntity                     // All entities inherit this
@@ -424,8 +421,8 @@ npm run dev
 npm run build
 
 # Generate API client with NSwag
-# (Run after making API changes)
-npx nswag run nswag.json
+# (Run after making API changes; also runs automatically via prestart/prebuild)
+npm run generate-api
 ```
 
 ### Git Operations

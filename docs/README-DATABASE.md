@@ -6,7 +6,7 @@ SQLite database for GastroHomeCA, managed through Entity Framework Core migratio
 ## Technology Stack
 
 - **Database:** SQLite
-- **ORM:** Entity Framework Core 8.0
+- **ORM:** Entity Framework Core 10.0
 - **Migration Tool:** EF Core CLI
 - **Connection String:** Configured in `appsettings.json`
 
