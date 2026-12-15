@@ -1,6 +1,5 @@
 namespace GastroHomeCA.Application.Product.Commands.Create;
 
-using MediatR;
 
 /// <summary>
 /// Command to create a new product.

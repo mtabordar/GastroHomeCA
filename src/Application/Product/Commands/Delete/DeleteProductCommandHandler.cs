@@ -2,7 +2,6 @@ namespace GastroHomeCA.Application.Product.Commands.Delete;
 
 using GastroHomeCA.Application.Common.Exceptions;
 using GastroHomeCA.Application.Common.Interfaces;
-using MediatR;
 
 public class DeleteProductCommandHandler(IApplicationDbContext context) : IRequestHandler<DeleteProductCommand>
 {

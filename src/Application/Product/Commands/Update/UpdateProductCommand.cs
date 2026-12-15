@@ -1,6 +1,5 @@
 namespace GastroHomeCA.Application.Product.Commands.Update;
 
-using MediatR;
 
 /// <summary>
 /// Command to update an existing product.

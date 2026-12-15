@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
 using GastroHomeCA.Domain.Entities;
 using GastroHomeCA.Application.Common.DTOs;
 using GastroHomeCA.Application.Product.Queries.ListProducts;

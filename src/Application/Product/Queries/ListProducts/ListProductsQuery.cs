@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using MediatR;
 using GastroHomeCA.Domain.Entities;
 using GastroHomeCA.Application.Common.DTOs;
 

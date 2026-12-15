@@ -3,7 +3,6 @@ namespace GastroHomeCA.Application.Product.Commands.Create;
 using GastroHomeCA.Application.Common.Exceptions;
 using GastroHomeCA.Application.Common.Interfaces;
 using GastroHomeCA.Domain.Entities;
-using MediatR;
 
 //
 

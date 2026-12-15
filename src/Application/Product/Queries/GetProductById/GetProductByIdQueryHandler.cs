@@ -4,7 +4,6 @@ using GastroHomeCA.Application.Common.DTOs;
 using GastroHomeCA.Application.Common.Exceptions;
 using GastroHomeCA.Application.Common.Interfaces;
 using GastroHomeCA.Application.Product.Mappings;
-using MediatR;
 
 public class GetProductByIdQueryHandler(IApplicationDbContext context) : IRequestHandler<GetProductByIdQuery, ProductDto>
 {

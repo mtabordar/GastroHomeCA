@@ -23,6 +23,7 @@ if (builder.ExecutionContext.IsRunMode)
     builder.AddJavaScriptApp(Services.WebFrontend, "./../Web/ClientApp")
         .WithRunScript("start")
         .WithReference(web)
+        .WithEnvironment("VITE_API_BASE_URL", web.GetEndpoint("http"))
         .WaitFor(web)
         .WithHttpEndpoint(env: "PORT")
         .WithExternalHttpEndpoints();

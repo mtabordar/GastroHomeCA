@@ -1,6 +1,5 @@
 namespace GastroHomeCA.Application.Product.Commands.Delete;
 
-using MediatR;
 
 /// <summary>
 /// Command to delete an existing product.

@@ -1,5 +1,5 @@
-﻿using GastroHomeCA.Domain.Common;
-using MediatR;
+﻿using GastroHomeCA.Application.Common.Mediator;
+using GastroHomeCA.Domain.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 

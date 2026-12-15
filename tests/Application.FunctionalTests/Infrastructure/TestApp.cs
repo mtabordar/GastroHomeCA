@@ -1,5 +1,5 @@
+using GastroHomeCA.Application.Common.Mediator;
 using GastroHomeCA.Infrastructure.Data;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,18 +11,9 @@ public static class TestApp
     {
         using var scope = FunctionalTestSetup.ScopeFactory.CreateScope();
 
-        var mediator = scope.ServiceProvider.GetRequiredService<ISender>();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
 
         return await mediator.Send(request);
-    }
-
-    public static async Task SendAsync(IBaseRequest request)
-    {
-        using var scope = FunctionalTestSetup.ScopeFactory.CreateScope();
-
-        var mediator = scope.ServiceProvider.GetRequiredService<ISender>();
-
-        await mediator.Send(request);
     }
 
     public static async Task ResetState()

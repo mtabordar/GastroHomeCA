@@ -2,7 +2,6 @@ namespace GastroHomeCA.Application.Product.Commands.Update;
 
 using GastroHomeCA.Application.Common.Exceptions;
 using GastroHomeCA.Application.Common.Interfaces;
-using MediatR;
 
 public class UpdateProductCommandHandler(IApplicationDbContext context) : IRequestHandler<UpdateProductCommand>
 {
