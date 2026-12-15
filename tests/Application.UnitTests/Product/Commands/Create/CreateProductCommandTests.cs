@@ -1,25 +1,43 @@
 namespace GastroHomeCA.Application.UnitTests.Product.Commands.Create;
 
+using GastroHomeCA.Application.Common.Exceptions;
 using GastroHomeCA.Application.Product.Commands.Create;
-using GastroHomeCA.Application.Common.Interfaces;
 using GastroHomeCA.Domain.Entities;
-using Xunit;
+using GastroHomeCA.Infrastructure.Data;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
-using Moq;
+using Xunit;
 
-public class CreateProductCommandTests
+public sealed class CreateProductCommandTests : IDisposable
 {
+    private readonly SqliteConnection _connection;
+    private readonly ApplicationDbContext _context;
+
+    public CreateProductCommandTests()
+    {
+        _connection = new SqliteConnection("DataSource=:memory:");
+        _connection.Open();
+
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseSqlite(_connection)
+            .Options;
+
+        _context = new ApplicationDbContext(options);
+        _context.Database.EnsureCreated();
+    }
+
+    public void Dispose()
+    {
+        _context.Dispose();
+        _connection.Dispose();
+    }
+
     [Fact]
     public async Task Handle_ShouldReturnNewProductId_WhenValidCommand()
     {
         // Arrange
-        var mockDbContext = new Mock<IApplicationDbContext>();
-        mockDbContext.Setup(x => x.Products.Add(It.IsAny<Product>()))
-            .Verifiable();
-        mockDbContext.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(1);
-
-        var handler = new GastroHomeCA.Application.Product.Commands.Create.CreateProductCommandHandler(mockDbContext.Object);
+        var handler = new CreateProductCommandHandler(_context);
         var command = new CreateProductCommand { Name = "Test Product", Category = "Electronics", Barcode = "1234567", CurrentPrice = 29.99m };
 
         // Act
@@ -27,62 +45,72 @@ public class CreateProductCommandTests
 
         // Assert
         result.ShouldBeGreaterThan(0);
-        mockDbContext.Verify(x => x.Products.Add(It.IsAny<Product>()), Times.Once);
-        mockDbContext.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task Handle_ShouldThrow_WhenCommandValidationFails()
-    {
-        // Arrange
-        var mockDbContext = new Mock<IApplicationDbContext>();
-        var handler = new GastroHomeCA.Application.Product.Commands.Create.CreateProductCommandHandler(mockDbContext.Object);
-        var command = new CreateProductCommand { Name = string.Empty, Category = "Category", Barcode = "12345", CurrentPrice = 10.99m };
-
-        // Act & Assert
-        var exception = await Record.ExceptionAsync(async () => 
-            await handler.Handle(command, CancellationToken.None));
-
-        exception.ShouldBeOfType<GastroHomeCA.Application.Common.Exceptions.ValidationException>();
+        (await _context.Products.CountAsync()).ShouldBe(1);
     }
 
     [Fact]
     public async Task Handle_ShouldCreateProductWithCorrectData()
     {
         // Arrange
-        var mockDbContext = new Mock<IApplicationDbContext>();
-        mockDbContext.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(1);
-
-        var handler = new GastroHomeCA.Application.Product.Commands.Create.CreateProductCommandHandler(mockDbContext.Object);
+        var handler = new CreateProductCommandHandler(_context);
         var command = new CreateProductCommand { Name = "Product Name", Category = "Electronics", Barcode = "1234567", CurrentPrice = 29.99m };
 
         // Act
         await handler.Handle(command, CancellationToken.None);
 
         // Assert
-        mockDbContext.Verify(x => x.Products.Add(It.Is<Product>(p =>
-            p.Name == "Product Name" &&
-            p.Category == "Electronics" &&
-            p.Barcode == "1234567" &&
-            p.CurrentPrice == 29.99m)), Times.Once);
+        var product = await _context.Products.SingleAsync();
+        product.Name.ShouldBe("Product Name");
+        product.Category.ShouldBe("Electronics");
+        product.Barcode.ShouldBe("1234567");
+        product.CurrentPrice.ShouldBe(29.99m);
     }
 
     [Fact]
     public async Task Handle_ShouldCreateProduct_WhenBarcodeIsNull()
     {
         // Arrange
-        var mockDbContext = new Mock<IApplicationDbContext>();
-        mockDbContext.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(1);
-
-        var handler = new GastroHomeCA.Application.Product.Commands.Create.CreateProductCommandHandler(mockDbContext.Object);
+        var handler = new CreateProductCommandHandler(_context);
         var command = new CreateProductCommand { Name = "Product", Category = "Category", Barcode = null, CurrentPrice = 10.99m };
 
         // Act
         await handler.Handle(command, CancellationToken.None);
 
         // Assert
-        mockDbContext.Verify(x => x.Products.Add(It.Is<Product>(p => p.Barcode == null)), Times.Once);
+        (await _context.Products.SingleAsync()).Barcode.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Handle_ShouldThrow_WhenBarcodeAlreadyExists()
+    {
+        // Arrange
+        var existing = new Product();
+        existing.Create("Existing", "Category", "1234567", 5.00m);
+        _context.Products.Add(existing);
+        await _context.SaveChangesAsync(CancellationToken.None);
+
+        var handler = new CreateProductCommandHandler(_context);
+        var command = new CreateProductCommand { Name = "Duplicate", Category = "Category", Barcode = "1234567", CurrentPrice = 10.99m };
+
+        // Act & Assert
+        var exception = await Record.ExceptionAsync(async () =>
+            await handler.Handle(command, CancellationToken.None));
+
+        exception.ShouldBeOfType<ProductAlreadyExistsException>();
+        (await _context.Products.CountAsync()).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Handle_ShouldThrow_WhenNameIsEmpty()
+    {
+        // Arrange
+        var handler = new CreateProductCommandHandler(_context);
+        var command = new CreateProductCommand { Name = string.Empty, Category = "Category", Barcode = "12345", CurrentPrice = 10.99m };
+
+        // Act & Assert
+        var exception = await Record.ExceptionAsync(async () =>
+            await handler.Handle(command, CancellationToken.None));
+
+        exception.ShouldBeOfType<ArgumentException>();
     }
 }
