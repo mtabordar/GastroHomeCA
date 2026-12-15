@@ -49,7 +49,7 @@ Located in `src/Infrastructure/Data/Interceptors/AuditableEntityInterceptor.cs`
 
 ### DispatchDomainEventsInterceptor
 Located in `src/Infrastructure/Data/Interceptors/DispatchDomainEventsInterceptor.cs`
-- Dispatches domain events via MediatR before saving changes.
+- Dispatches domain events via the in-house mediator (`INotification`/`INotificationHandler`) before saving changes.
 
 ## Migrations
 

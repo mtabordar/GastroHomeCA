@@ -37,7 +37,8 @@ Application/
 ├── Common/
 │   ├── Interfaces/     # IApplicationDbContext
 │   ├── DTOs/           # CreateProductDto, ProductDto, etc.
-│   ├── Behaviours/     # MediatR pipeline behaviors (Logging, Performance, Validation, UnhandledException)
+│   ├── Behaviours/     # Pipeline behaviors (Logging, Performance, Validation, UnhandledException)
+│   ├── Mediator/       # In-house mediator (IMediator, IRequest, IRequestHandler, IPipelineBehavior, INotificationHandler)
 │   ├── Exceptions/     # NotFoundException, ValidationException, etc.
 │   └── Models/         # Result<T>, LookupDto
 ├── Product/            # Product feature
@@ -106,7 +107,7 @@ public class Products : IEndpointGroup
 
 **Auto-registered by:** `app.MapEndpoints(typeof(Program).Assembly)` in `Program.cs`
 
-### 2. **Command Pattern (MediatR)**
+### 2. **Command Pattern (In-house Mediator)**
 Commands are handled by `IRequestHandler<TCommand, TResult>` or `IRequestHandler<TCommand>`.
 
 **Handler Pattern:**
@@ -196,7 +197,7 @@ public static class ProductMappings
 | Layer | NuGet Packages |
 |-------|---------------|
 | **Domain** | None (pure) |
-| **Application** | MediatR, FluentValidation, AutoMapper (registered in DI; prefer static method mappings) |
+| **Application** | FluentValidation, AutoMapper (registered in DI; prefer static method mappings) |
 | **Infrastructure** | Microsoft.EntityFrameworkCore, EntityFrameworkCore.Sqlite |
 | **Web** | Scalar.AspNetCore (OpenAPI docs), NSwag |
 
@@ -239,7 +240,7 @@ public static class ProductMappings
 
 ### Application Layer
 Uses `AddApplicationServices()` in `Application/DependencyInjection.cs`:
-- Auto-registers MediatR from assembly
+- Registers IMediator/ISender, pipeline behaviors, and scans handler types from the assembly
 - Auto-registers validators from assembly
 - Registers AutoMapper (legacy; new mappings should use static methods)
 

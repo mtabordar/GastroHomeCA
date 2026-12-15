@@ -4,7 +4,7 @@ A Clean Architecture web application for product management and shopping trip tr
 
 ## Tech Stack
 
-- **Backend:** ASP.NET Core 10.0, Minimal APIs, Entity Framework Core (SQLite), MediatR (CQRS), FluentValidation, .NET Aspire (orchestration)
+- **Backend:** ASP.NET Core 10.0, Minimal APIs, Entity Framework Core (SQLite), in-house Mediator (CQRS), FluentValidation, .NET Aspire (orchestration)
 - **Frontend:** React 19, Vite, NSwag (Auto-generated API client), ESLint 9
 - **Architecture:** Clean Architecture / Onion Architecture
 - **API Documentation:** Scalar (OpenAPI/Swagger)
@@ -55,7 +55,6 @@ npm run dev
 - [Clean Architecture Website](https://cleanarchitecture.jasontaylor.dev)
 - [Clean.Architecture.Solution.Template](https://github.com/jasontaylordev/CleanArchitecture)
 - [ASP.NET Core Minimal APIs](https://learn.microsoft.com/en-us/aspnet/core/tutorials/minimal-apis)
-- [MediatR Documentation](https://github.com/jasontaylordev/MediatR)
 - [FluentValidation](https://fluentvalidation.net/)
 - [Entity Framework Core](https://learn.microsoft.com/en-us/ef/core/)
 
