@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ProductsClient, ProductDto } from '../../web-api-client';
+import { ProductsClient, PriceHistoryClient, ProductDto } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
 
 const httpClient = createSingletonHttpClient();
@@ -9,11 +9,13 @@ export function ViewProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
+  const [priceHistory, setPriceHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     const productsClient = new ProductsClient(null, httpClient);
+    const priceHistoryClient = new PriceHistoryClient(null, httpClient);
 
     const fetchProduct = async () => {
       try {
@@ -21,6 +23,9 @@ export function ViewProductPage() {
         const productDto = await productsClient.productsGET(parseInt(id));
         setProduct(productDto);
         setError('');
+
+        const history = await priceHistoryClient.priceHistory(parseInt(id));
+        setPriceHistory(history || []);
       } catch (err) {
         setError(err.message || 'Failed to load product');
       } finally {
@@ -92,7 +97,34 @@ export function ViewProductPage() {
             <p><strong>Barcode:</strong> {product.barcode}</p>
           )}
           <p><strong>Current Price:</strong> ${product.currentPrice.toFixed(2)}</p>
-          <p><strong>Original Price:</strong> ${product.originalPrice?.toFixed(2) || 'N/A'}</p>
+        </div>
+
+        <div style={styles.historySection}>
+          <h2 style={styles.historyTitle}>Price History</h2>
+          {priceHistory.length === 0 ? (
+            <p style={styles.historyEmpty}>No price changes recorded.</p>
+          ) : (
+            <table style={styles.historyTable}>
+              <thead>
+                <tr>
+                  <th style={styles.historyTh}>#</th>
+                  <th style={styles.historyTh}>Price</th>
+                  <th style={styles.historyTh}>Recorded Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {priceHistory.map((entry) => (
+                  <tr key={entry.id}>
+                    <td style={styles.historyTd}>{entry.id}</td>
+                    <td style={styles.historyTd}>${entry.price.toFixed(2)}</td>
+                    <td style={styles.historyTd}>
+                      {new Date(entry.recordedDate).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
 
         <div style={styles.cardFooter}>
@@ -152,6 +184,35 @@ const styles = {
     fontSize: '16px',
     color: '#555',
     lineHeight: '1.8'
+  },
+  historySection: {
+    marginTop: '20px',
+    paddingTop: '20px',
+    borderTop: '1px solid #ddd'
+  },
+  historyTitle: {
+    fontSize: '20px',
+    color: '#333',
+    margin: '0 0 12px 0'
+  },
+  historyEmpty: {
+    color: '#777',
+    fontStyle: 'italic'
+  },
+  historyTable: {
+    width: '100%',
+    borderCollapse: 'collapse'
+  },
+  historyTh: {
+    textAlign: 'left',
+    padding: '8px 12px',
+    borderBottom: '2px solid #ddd',
+    color: '#333'
+  },
+  historyTd: {
+    padding: '8px 12px',
+    borderBottom: '1px solid #eee',
+    color: '#555'
   },
   cardFooter: {
     display: 'flex',

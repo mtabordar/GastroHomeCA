@@ -13,6 +13,7 @@ export function NavMenu() {
           <li><Link to="/todo">Tasks</Link></li>
           <li><Link to="/product">Create</Link></li>
           <li><Link to="/products">Products</Link></li>
+          <li><Link to="/trips">Trips</Link></li>
         </ul>
         <ul>
           <li><ThemeToggle /></li>

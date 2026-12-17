@@ -2,6 +2,8 @@ import { CreateProductPage } from "./components/product";
 import { ViewProductPage } from "./components/product";
 import { ProductListPage } from "./components/product";
 import { EditProductPage } from "./components/product";
+import { TripsPage } from "./components/shoppingTrips";
+import { TripDetailPage } from "./components/shoppingTrips";
 
 const AppRoutes = [
   {
@@ -23,6 +25,14 @@ const AppRoutes = [
   {
     path: '/product/:id/edit',
     element: <EditProductPage />
+  },
+  {
+    path: '/trips',
+    element: <TripsPage />
+  },
+  {
+    path: '/trips/:id',
+    element: <TripDetailPage />
   }
 ];
 

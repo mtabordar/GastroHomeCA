@@ -6,5 +6,11 @@ public interface IApplicationDbContext
 {
     DbSet<Product> Products { get; }
 
+    DbSet<PriceHistory> PriceHistories { get; }
+
+    DbSet<ShoppingTrip> ShoppingTrips { get; }
+
+    DbSet<ShoppingTripItem> ShoppingTripItems { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

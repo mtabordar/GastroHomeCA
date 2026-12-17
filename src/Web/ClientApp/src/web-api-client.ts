@@ -7,6 +7,69 @@
 /* eslint-disable */
 // ReSharper disable InconsistentNaming
 
+export class PriceHistoryClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * Get the price history of a Product
+     * @return OK
+     */
+    priceHistory(productId: number): Promise<PriceHistoryDto[]> {
+        let url_ = this.baseUrl + "/api/PriceHistory/{productId}";
+        if (productId === undefined || productId === null)
+            throw new globalThis.Error("The parameter 'productId' must be defined.");
+        url_ = url_.replace("{productId}", encodeURIComponent("" + productId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPriceHistory(_response);
+        });
+    }
+
+    protected processPriceHistory(response: Response): Promise<PriceHistoryDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(PriceHistoryDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<PriceHistoryDto[]>(null as any);
+    }
+}
+
 export class ProductsClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
     private baseUrl: string;
@@ -245,6 +308,268 @@ export class ProductsClient {
     }
 }
 
+export class ShoppingTripsClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * Create a new shopping trip
+     * @return Created
+     */
+    createShoppingTrip(body: CreateShoppingTripCommand): Promise<number> {
+        let url_ = this.baseUrl + "/api/ShoppingTrips";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateShoppingTrip(_response);
+        });
+    }
+
+    protected processCreateShoppingTrip(response: Response): Promise<number> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 201) {
+            return response.text().then((_responseText) => {
+            let result201: any = null;
+            let resultData201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result201 = resultData201 !== undefined ? resultData201 : null as any;
+    
+            return result201;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<number>(null as any);
+    }
+
+    /**
+     * List all shopping trips
+     * @return OK
+     */
+    shoppingTripsAll(): Promise<ShoppingTripSummaryDto[]> {
+        let url_ = this.baseUrl + "/api/ShoppingTrips";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processShoppingTripsAll(_response);
+        });
+    }
+
+    protected processShoppingTripsAll(response: Response): Promise<ShoppingTripSummaryDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ShoppingTripSummaryDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ShoppingTripSummaryDto[]>(null as any);
+    }
+
+    /**
+     * Get a shopping trip by ID
+     * @return OK
+     */
+    shoppingTrips(id: number): Promise<ShoppingTripDto> {
+        let url_ = this.baseUrl + "/api/ShoppingTrips/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processShoppingTrips(_response);
+        });
+    }
+
+    protected processShoppingTrips(response: Response): Promise<ShoppingTripDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ShoppingTripDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ShoppingTripDto>(null as any);
+    }
+
+    /**
+     * Add a purchased item to a shopping trip
+     * @return Created
+     */
+    items(id: number, body: AddShoppingTripItemCommand): Promise<number> {
+        let url_ = this.baseUrl + "/api/ShoppingTrips/{id}/items";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processItems(_response);
+        });
+    }
+
+    protected processItems(response: Response): Promise<number> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 201) {
+            return response.text().then((_responseText) => {
+            let result201: any = null;
+            let resultData201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result201 = resultData201 !== undefined ? resultData201 : null as any;
+    
+            return result201;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<number>(null as any);
+    }
+}
+
+export class AddShoppingTripItemCommand implements IAddShoppingTripItemCommand {
+    shoppingTripId?: number;
+    productId?: number;
+    quantity?: number;
+    pricePaid?: number;
+
+    [key: string]: any;
+
+    constructor(data?: IAddShoppingTripItemCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.shoppingTripId = _data["shoppingTripId"];
+            this.productId = _data["productId"];
+            this.quantity = _data["quantity"];
+            this.pricePaid = _data["pricePaid"];
+        }
+    }
+
+    static fromJS(data: any): AddShoppingTripItemCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new AddShoppingTripItemCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["shoppingTripId"] = this.shoppingTripId;
+        data["productId"] = this.productId;
+        data["quantity"] = this.quantity;
+        data["pricePaid"] = this.pricePaid;
+        return data;
+    }
+}
+
+export interface IAddShoppingTripItemCommand {
+    shoppingTripId?: number;
+    productId?: number;
+    quantity?: number;
+    pricePaid?: number;
+
+    [key: string]: any;
+}
+
 export class CreateProductCommand implements ICreateProductCommand {
     name?: string;
     category?: string;
@@ -301,6 +626,118 @@ export interface ICreateProductCommand {
     category?: string;
     barcode?: string | undefined;
     currentPrice?: number;
+
+    [key: string]: any;
+}
+
+export class CreateShoppingTripCommand implements ICreateShoppingTripCommand {
+    tripDate?: Date;
+    note?: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ICreateShoppingTripCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.tripDate = _data["tripDate"] ? new Date(_data["tripDate"].toString()) : undefined as any;
+            this.note = _data["note"];
+        }
+    }
+
+    static fromJS(data: any): CreateShoppingTripCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateShoppingTripCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["tripDate"] = this.tripDate ? this.tripDate.toISOString() : undefined as any;
+        data["note"] = this.note;
+        return data;
+    }
+}
+
+export interface ICreateShoppingTripCommand {
+    tripDate?: Date;
+    note?: string | undefined;
+
+    [key: string]: any;
+}
+
+export class PriceHistoryDto implements IPriceHistoryDto {
+    id?: number;
+    productId?: number;
+    price?: number;
+    recordedDate?: Date;
+
+    [key: string]: any;
+
+    constructor(data?: IPriceHistoryDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.productId = _data["productId"];
+            this.price = _data["price"];
+            this.recordedDate = _data["recordedDate"] ? new Date(_data["recordedDate"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): PriceHistoryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new PriceHistoryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["productId"] = this.productId;
+        data["price"] = this.price;
+        data["recordedDate"] = this.recordedDate ? this.recordedDate.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IPriceHistoryDto {
+    id?: number;
+    productId?: number;
+    price?: number;
+    recordedDate?: Date;
 
     [key: string]: any;
 }
@@ -373,6 +810,210 @@ export interface IProductDto {
     currentPrice?: number;
     createdDate?: Date;
     lastUpdatedDate?: Date;
+
+    [key: string]: any;
+}
+
+export class ShoppingTripDto implements IShoppingTripDto {
+    id?: number;
+    tripDate?: Date;
+    note?: string | undefined;
+    items?: ShoppingTripItemDto[];
+    total?: number;
+
+    [key: string]: any;
+
+    constructor(data?: IShoppingTripDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.tripDate = _data["tripDate"] ? new Date(_data["tripDate"].toString()) : undefined as any;
+            this.note = _data["note"];
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(ShoppingTripItemDto.fromJS(item));
+            }
+            this.total = _data["total"];
+        }
+    }
+
+    static fromJS(data: any): ShoppingTripDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ShoppingTripDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["tripDate"] = this.tripDate ? this.tripDate.toISOString() : undefined as any;
+        data["note"] = this.note;
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["total"] = this.total;
+        return data;
+    }
+}
+
+export interface IShoppingTripDto {
+    id?: number;
+    tripDate?: Date;
+    note?: string | undefined;
+    items?: ShoppingTripItemDto[];
+    total?: number;
+
+    [key: string]: any;
+}
+
+export class ShoppingTripItemDto implements IShoppingTripItemDto {
+    id?: number;
+    productId?: number;
+    productName?: string;
+    quantity?: number;
+    pricePaid?: number;
+    subtotal?: number;
+
+    [key: string]: any;
+
+    constructor(data?: IShoppingTripItemDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.productId = _data["productId"];
+            this.productName = _data["productName"];
+            this.quantity = _data["quantity"];
+            this.pricePaid = _data["pricePaid"];
+            this.subtotal = _data["subtotal"];
+        }
+    }
+
+    static fromJS(data: any): ShoppingTripItemDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ShoppingTripItemDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["productId"] = this.productId;
+        data["productName"] = this.productName;
+        data["quantity"] = this.quantity;
+        data["pricePaid"] = this.pricePaid;
+        data["subtotal"] = this.subtotal;
+        return data;
+    }
+}
+
+export interface IShoppingTripItemDto {
+    id?: number;
+    productId?: number;
+    productName?: string;
+    quantity?: number;
+    pricePaid?: number;
+    subtotal?: number;
+
+    [key: string]: any;
+}
+
+export class ShoppingTripSummaryDto implements IShoppingTripSummaryDto {
+    id?: number;
+    tripDate?: Date;
+    note?: string | undefined;
+    itemCount?: number;
+    total?: number;
+
+    [key: string]: any;
+
+    constructor(data?: IShoppingTripSummaryDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.tripDate = _data["tripDate"] ? new Date(_data["tripDate"].toString()) : undefined as any;
+            this.note = _data["note"];
+            this.itemCount = _data["itemCount"];
+            this.total = _data["total"];
+        }
+    }
+
+    static fromJS(data: any): ShoppingTripSummaryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ShoppingTripSummaryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["tripDate"] = this.tripDate ? this.tripDate.toISOString() : undefined as any;
+        data["note"] = this.note;
+        data["itemCount"] = this.itemCount;
+        data["total"] = this.total;
+        return data;
+    }
+}
+
+export interface IShoppingTripSummaryDto {
+    id?: number;
+    tripDate?: Date;
+    note?: string | undefined;
+    itemCount?: number;
+    total?: number;
 
     [key: string]: any;
 }

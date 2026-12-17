@@ -9,13 +9,13 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 
 ### ✅ Implementados
 - **Gestión de Productos:** Crear, editar y eliminar productos (nombre, categoría, código de barras, precio actual), con validación de códigos de barras duplicados
+- **Historial de Precios:** Registro automático cada vez que se compra un producto (al agregar un artículo a un viaje de compra, con el precio pagado); visualización en el detalle del producto (`GET /api/PriceHistory/{productId}`)
+- **Viajes de Compra:** Crear viajes con fecha y nota, agregar productos comprados con cantidad y precio pagado, totales por viaje, lista con resumen de gastos y detalle con artículos (`/api/ShoppingTrips`)
 
 ### 🔲 En progreso
 - **Listas de Compras:** Crear listas de compras con nombre, agregar productos, marcar como comprados, cantidad y notas (estructura de carpetas creada en `src/Application/ShoppingLists`, sin implementar)
 
 ### 🔲 Pendientes
-- Historial de precios
-- Viajes de compra
 - Historial de compras
 - Recomendaciones inteligentes
 
@@ -35,18 +35,17 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 - Ver detalle de un producto
 
 ### Funcionalidades Pendientes
-- **Historial de Precios:** Registrar y visualizar cómo ha cambiado el precio de cada producto a lo largo del tiempo
 - **Gestión de Categorías:** Organizar productos por categorías predefinidas en lugar de texto libre
 - **Control de Inventario:** Registrar cantidad disponible de cada producto
 
 ---
 
-## 2. Viajes de Compra
+## 2. Viajes de Compra ✅
 
 ### Descripción
 Registrar cada visita a la tienda para llevar un control de qué se compró, cuándo y cuánto se gastó.
 
-### Requisitos Funcionales
+### Requisitos Funcionales (implementados)
 - Crear viajes de compra con fecha y opciónal nota
 - Agregar productos al viaje de compra
 - Especificar cantidad comprada de cada producto
