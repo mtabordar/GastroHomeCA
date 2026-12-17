@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { extractApiErrorMessage, readProblemDetails } from './problemDetails';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_APP_API_URL || 'http://localhost:5000';
 
@@ -65,8 +66,8 @@ export function CreateProductPage() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+        const errorData = await readProblemDetails(response);
+        throw new Error(extractApiErrorMessage(errorData, `HTTP error! status: ${response.status}`));
       }
 
       setSuccessMessage('Product created successfully!');

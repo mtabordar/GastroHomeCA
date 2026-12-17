@@ -15,9 +15,9 @@ public class CreateProductCommandValidator : AbstractValidator<CreateProductComm
             .MaximumLength(100).WithMessage("Category cannot exceed 100 characters");
 
         RuleFor(x => x.Barcode)
-            .NotEmpty().When(x => !string.IsNullOrEmpty(x.Barcode))
-            .Matches(@"^[0-9]+$")
-            .WithMessage("Barcode must contain only numbers")
+            .Matches(@"^[0-9\s\-]+$")
+            .When(x => !string.IsNullOrWhiteSpace(x.Barcode))
+            .WithMessage("Barcode must contain only numbers, spaces, and dashes")
             .MaximumLength(50).WithMessage("Barcode cannot exceed 50 characters");
 
         RuleFor(x => x.CurrentPrice)

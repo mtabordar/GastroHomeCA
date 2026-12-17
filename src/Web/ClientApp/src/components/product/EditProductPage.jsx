@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ProductsClient, ProductDto } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
+import { extractApiErrorMessage } from './problemDetails';
 
 const httpClient = createSingletonHttpClient();
 
@@ -93,7 +94,17 @@ export function EditProductPage() {
       }, 1500);
     } catch (error) {
       setSuccessMessage('');
-      setErrorMessage(error.message || 'Failed to update product');
+      let problemData = null;
+      if (error && typeof error.response === 'string') {
+        try {
+          problemData = JSON.parse(error.response);
+        } catch {
+          problemData = null;
+        }
+      }
+      setErrorMessage(
+        extractApiErrorMessage(problemData, error.message || 'Failed to update product')
+      );
     } finally {
       setIsSubmitting(false);
     }

@@ -7,16 +7,16 @@ export default defineConfig({
     port: parseInt(process.env.PORT!),
     proxy: {
       '/api': {
-        target: 'http://localhost:5073',
+        target: 'http://localhost:5083',
         secure: false,
         changeOrigin: true,
       },
       '/openapi': {
-        target: 'http://localhost:5073',
+        target: 'http://localhost:5083',
         changeOrigin: true,
       },
       '/scalar': {
-        target: 'http://localhost:5073',
+        target: 'http://localhost:5083',
         changeOrigin: true,
       },
 
