@@ -11,12 +11,12 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 - **Gestión de Productos:** Crear, editar y eliminar productos (nombre, categoría, código de barras, precio actual), con validación de códigos de barras duplicados
 - **Historial de Precios:** Registro automático cada vez que se compra un producto (al agregar un artículo a un viaje de compra, con el precio pagado); visualización en el detalle del producto (`GET /api/PriceHistory/{productId}`)
 - **Viajes de Compra:** Crear viajes con fecha y nota, agregar productos comprados con cantidad y precio pagado, totales por viaje, lista con resumen de gastos y detalle con artículos (`/api/ShoppingTrips`)
+- **Historial de Compras:** Consulta de todas las compras registradas en viajes de compra con filtros por rango de fechas, producto y viaje (`GET /api/PurchaseHistory`); resumen con total gastado, conteos y frecuencia de compras por producto (`GET /api/PurchaseHistory/summary`); página de historial en el frontend (`/purchase-history`)
 
 ### 🔲 En progreso
 - **Listas de Compras:** Crear listas de compras con nombre, agregar productos, marcar como comprados, cantidad y notas (estructura de carpetas creada en `src/Application/ShoppingLists`, sin implementar)
 
 ### 🔲 Pendientes
-- Historial de compras
 - Recomendaciones inteligentes
 
 ### ❌ Removidas
@@ -56,21 +56,21 @@ Registrar cada visita a la tienda para llevar un control de qué se compró, cu�
 
 ---
 
-## 3. Historial de Compras
+## 3. Historial de Compras ✅
 
 ### Descripción
 Consultar y analizar todas las compras realizadas a lo largo del tiempo.
 
-### Requisitos Funcionales
-- Ver historial completo de compras
-- Filtrar compras por rango de fechas
-- Filtrar compras por producto
-- Filtrar compras por viaje de compra
-- Mostrar resumen con:
-  - Productos más comprados
-  - Total gastado por período
-  - Frecuencia de compras por producto
-- Identificar patrones de compra
+### Requisitos Funcionales (implementados)
+- Ver historial completo de compras (`GET /api/PurchaseHistory`)
+- Filtrar compras por rango de fechas (`from`, `to`)
+- Filtrar compras por producto (`productId`)
+- Filtrar compras por viaje de compra (`tripId`)
+- Mostrar resumen (`GET /api/PurchaseHistory/summary`):
+  - Productos más comprados (`topProducts`, ordenados por frecuencia)
+  - Total gastado por período (`totalSpent`)
+  - Frecuencia de compras por producto (`timesPurchased`, `totalQuantity`, `totalSpent`, `lastPurchasedDate`)
+- Identificar patrones de compra (frecuencia y última fecha de compra por producto)
 
 ---
 
