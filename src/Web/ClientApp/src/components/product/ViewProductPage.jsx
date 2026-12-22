@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ProductsClient, PriceHistoryClient, ProductDto } from '../../web-api-client';
+import { ProductsClient, PriceHistoryClient } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
+import { ArrowLeft, Pencil, Trash2, History } from 'lucide-react';
+import { EmptyState } from '../ui';
 
 const httpClient = createSingletonHttpClient();
 
@@ -60,196 +62,104 @@ export function ViewProductPage() {
 
   if (loading) {
     return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Loading Product...</h1>
+      <div className="page">
+        <p className="muted">Loading product…</p>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !product) {
     return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Error</h1>
-        <div style={styles.errorMessage}>{error}</div>
-      </div>
-    );
-  }
-
-  if (!product) {
-    return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Product not found</h1>
+      <div className="page">
+        <button className="back-link" onClick={handleBack}>
+          <ArrowLeft size={15} strokeWidth={2.2} />
+          Back to Products
+        </button>
+        <div className="alert alert-error">{error || 'Product not found'}</div>
       </div>
     );
   }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <button style={styles.backButton} onClick={handleBack}>
-          ← Back to Products
-        </button>
-        <h1 style={styles.title}>{product.name}</h1>
-      </div>
+    <div className="page">
+      <button className="back-link" onClick={handleBack}>
+        <ArrowLeft size={15} strokeWidth={2.2} />
+        Back to Products
+      </button>
 
-      <div style={styles.card}>
-        <div style={styles.cardBody}>
-          <p><strong>ID:</strong> {product.id}</p>
-          <p><strong>Name:</strong> {product.name}</p>
-          <p><strong>Category:</strong> {product.category}</p>
-          {product.barcode && (
-            <p><strong>Barcode:</strong> {product.barcode}</p>
-          )}
-          <p><strong>Current Price:</strong> ${product.currentPrice.toFixed(2)}</p>
+      <div className="page-head">
+        <div>
+          <p className="eyebrow">Product details</p>
+          <h1 className="page-title">{product.name}</h1>
         </div>
-
-        <div style={styles.historySection}>
-          <h2 style={styles.historyTitle}>Price History</h2>
-          {priceHistory.length === 0 ? (
-            <p style={styles.historyEmpty}>No price changes recorded.</p>
-          ) : (
-            <table style={styles.historyTable}>
-              <thead>
-                <tr>
-                  <th style={styles.historyTh}>#</th>
-                  <th style={styles.historyTh}>Price</th>
-                  <th style={styles.historyTh}>Recorded Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {priceHistory.map((entry) => (
-                  <tr key={entry.id}>
-                    <td style={styles.historyTd}>{entry.id}</td>
-                    <td style={styles.historyTd}>${entry.price.toFixed(2)}</td>
-                    <td style={styles.historyTd}>
-                      {new Date(entry.recordedDate).toLocaleDateString()}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-
-        <div style={styles.cardFooter}>
-          <button
-            style={styles.editButton}
-            onClick={() => navigate(`/product/${id}/edit`)}
-          >
+        <div className="actions">
+          <button onClick={() => navigate(`/product/${id}/edit`)}>
+            <Pencil size={15} />
             Edit Product
           </button>
-          <button
-            style={styles.deleteButton}
-            onClick={handleDelete}
-          >
+          <button className="btn-outline" onClick={handleDelete}>
+            <Trash2 size={15} />
             Delete Product
           </button>
         </div>
       </div>
+
+      <div className="card info-grid">
+        <div>
+          <div className="info-label">ID</div>
+          <div className="info-value">#{product.id}</div>
+        </div>
+        <div>
+          <div className="info-label">Name</div>
+          <div className="info-value">{product.name}</div>
+        </div>
+        <div>
+          <div className="info-label">Category</div>
+          <div className="info-value">{product.category}</div>
+        </div>
+        {product.barcode && (
+          <div>
+            <div className="info-label">Barcode</div>
+            <div className="info-value">{product.barcode}</div>
+          </div>
+        )}
+        <div>
+          <div className="info-label">Current Price</div>
+          <div className="info-value price">${product.currentPrice.toFixed(2)}</div>
+        </div>
+      </div>
+
+      <div className="section-head">
+        <span className="section-icon">
+          <History size={15} strokeWidth={2} />
+        </span>
+        <h2>Price History</h2>
+      </div>
+
+      {priceHistory.length === 0 ? (
+        <EmptyState icon={History} text="No price changes recorded." />
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Price</th>
+                <th>Recorded Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {priceHistory.map((entry) => (
+                <tr key={entry.id}>
+                  <td>{entry.id}</td>
+                  <td>${entry.price.toFixed(2)}</td>
+                  <td>{new Date(entry.recordedDate).toLocaleDateString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: '800px',
-    margin: '0 auto',
-    padding: '20px'
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '30px'
-  },
-  backButton: {
-    padding: '10px 20px',
-    fontSize: '16px',
-    backgroundColor: '#6c757d',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s'
-  },
-  title: {
-    margin: 0,
-    fontSize: '28px',
-    color: 'var(--pico-color)'
-  },
-  card: {
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px',
-    padding: '25px',
-    backgroundColor: 'var(--pico-card-background-color)',
-    boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-  },
-  cardBody: {
-    fontSize: '16px',
-    color: 'var(--pico-muted-color)',
-    lineHeight: '1.8'
-  },
-  historySection: {
-    marginTop: '20px',
-    paddingTop: '20px',
-    borderTop: '1px solid var(--pico-muted-border-color)'
-  },
-  historyTitle: {
-    fontSize: '20px',
-    color: 'var(--pico-color)',
-    margin: '0 0 12px 0'
-  },
-  historyEmpty: {
-    color: 'var(--pico-muted-color)',
-    fontStyle: 'italic'
-  },
-  historyTable: {
-    width: '100%',
-    borderCollapse: 'collapse'
-  },
-  historyTh: {
-    textAlign: 'left',
-    padding: '8px 12px',
-    borderBottom: '2px solid var(--pico-muted-border-color)',
-    color: 'var(--pico-color)'
-  },
-  historyTd: {
-    padding: '8px 12px',
-    borderBottom: '1px solid var(--pico-muted-border-color)',
-    color: 'var(--pico-muted-color)'
-  },
-  cardFooter: {
-    display: 'flex',
-    gap: '10px',
-    marginTop: '30px',
-    justifyContent: 'flex-end'
-  },
-  editButton: {
-    padding: '12px 24px',
-    fontSize: '16px',
-    backgroundColor: '#007bff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s'
-  },
-  deleteButton: {
-    padding: '12px 24px',
-    fontSize: '16px',
-    backgroundColor: '#dc3545',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s'
-  },
-  errorMessage: {
-    padding: '15px',
-    backgroundColor: '#f8d7da',
-    color: '#721c24',
-    borderRadius: '4px'
-  }
-};
-
-export default ViewProductPage;

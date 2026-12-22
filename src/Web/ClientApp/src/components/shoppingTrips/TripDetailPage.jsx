@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ShoppingTripsClient, ProductsClient } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
+import { ArrowLeft, Plus, Package } from 'lucide-react';
+import { EmptyState } from '../ui';
 
 const httpClient = createSingletonHttpClient();
 
@@ -81,53 +83,70 @@ export function TripDetailPage() {
 
   if (loading) {
     return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Loading Trip...</h1>
+      <div className="page">
+        <p className="muted">Loading trip…</p>
       </div>
     );
   }
 
   if (error && !trip) {
     return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Error</h1>
-        <div style={styles.errorMessage}>{error}</div>
+      <div className="page">
+        <div className="alert alert-error">{error}</div>
       </div>
     );
   }
 
   if (!trip) {
     return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Trip not found</h1>
+      <div className="page">
+        <div className="alert alert-error">Trip not found</div>
       </div>
     );
   }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <button style={styles.backButton} onClick={() => navigate('/trips')}>
-          ← Back to Trips
-        </button>
-        <h1 style={styles.title}>Trip #{trip.id}</h1>
+    <div className="page">
+      <button className="back-link" onClick={() => navigate('/trips')}>
+        <ArrowLeft size={15} strokeWidth={2.2} />
+        Back to Trips
+      </button>
+      <p className="eyebrow">Shopping trip</p>
+      <h1 className="page-title">Trip #{trip.id}</h1>
+
+      <div className="card info-grid">
+        <div>
+          <div className="info-label">Date</div>
+          <div className="info-value">{new Date(trip.tripDate).toLocaleDateString()}</div>
+        </div>
+        {trip.note && (
+          <div>
+            <div className="info-label">Note</div>
+            <div className="info-value">{trip.note}</div>
+          </div>
+        )}
+        <div>
+          <div className="info-label">Total</div>
+          <div className="info-value price">${trip.total.toFixed(2)}</div>
+        </div>
       </div>
 
-      <div style={styles.card}>
-        <p><strong>Date:</strong> {new Date(trip.tripDate).toLocaleDateString()}</p>
-        {trip.note && <p><strong>Note:</strong> {trip.note}</p>}
-        <p><strong>Total:</strong> ${trip.total.toFixed(2)}</p>
+      <div className="section-head">
+        <span className="section-icon">
+          <Plus size={15} strokeWidth={2.4} />
+        </span>
+        <h2>Add an item</h2>
       </div>
 
-      <form style={styles.form} onSubmit={handleAddItem}>
-        <div style={styles.field}>
-          <label htmlFor="itemProduct">Product *</label>
+      <form className="card form-inline" onSubmit={handleAddItem}>
+        <div className="field grow">
+          <label htmlFor="itemProduct">Product</label>
           <select
             id="itemProduct"
             value={formData.ProductId}
             onChange={(e) => setFormData({ ...formData, ProductId: e.target.value })}
           >
-            <option value="">Select a product...</option>
+            <option value="">Select a product…</option>
             {products.map((product) => (
               <option key={product.id} value={product.id}>
                 {product.name} (${product.currentPrice.toFixed(2)})
@@ -135,8 +154,8 @@ export function TripDetailPage() {
             ))}
           </select>
         </div>
-        <div style={styles.field}>
-          <label htmlFor="itemQuantity">Quantity *</label>
+        <div className="field">
+          <label htmlFor="itemQuantity">Quantity</label>
           <input
             id="itemQuantity"
             type="number"
@@ -145,8 +164,8 @@ export function TripDetailPage() {
             onChange={(e) => setFormData({ ...formData, Quantity: e.target.value })}
           />
         </div>
-        <div style={styles.field}>
-          <label htmlFor="itemPrice">Price Paid *</label>
+        <div className="field">
+          <label htmlFor="itemPrice">Price Paid ($)</label>
           <input
             id="itemPrice"
             type="number"
@@ -157,145 +176,47 @@ export function TripDetailPage() {
             onChange={(e) => setFormData({ ...formData, PricePaid: e.target.value })}
           />
         </div>
-        <button type="submit" style={styles.addButton} disabled={isSubmitting}>
-          {isSubmitting ? 'Adding...' : 'Add Item'}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Adding…' : 'Add Item'}
         </button>
       </form>
 
-      {error && <div style={styles.errorMessage}>{error}</div>}
-      {successMessage && <div style={styles.successMessage}>{successMessage}</div>}
+      {error && <div className="alert alert-error">{error}</div>}
+      {successMessage && <div className="alert alert-success">{successMessage}</div>}
 
-      <h2 style={styles.sectionTitle}>Items</h2>
+      <div className="section-head">
+        <span className="section-icon">
+          <Package size={15} strokeWidth={2} />
+        </span>
+        <h2>Trip items</h2>
+      </div>
+
       {trip.items.length === 0 ? (
-        <p style={styles.empty}>No items in this trip yet.</p>
+        <EmptyState icon={Package} text="No items in this trip yet." />
       ) : (
-        <table style={styles.table}>
-          <thead>
-            <tr>
-              <th style={styles.th}>Product</th>
-              <th style={styles.th}>Quantity</th>
-              <th style={styles.th}>Price Paid</th>
-              <th style={styles.th}>Subtotal</th>
-            </tr>
-          </thead>
-          <tbody>
-            {trip.items.map((item) => (
-              <tr key={item.id}>
-                <td style={styles.td}>{item.productName}</td>
-                <td style={styles.td}>{item.quantity}</td>
-                <td style={styles.td}>${item.pricePaid.toFixed(2)}</td>
-                <td style={styles.td}>${item.subtotal.toFixed(2)}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Price Paid</th>
+                <th>Subtotal</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {trip.items.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.productName}</td>
+                  <td>{item.quantity}</td>
+                  <td>${item.pricePaid.toFixed(2)}</td>
+                  <td>${item.subtotal.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: '800px',
-    margin: '0 auto',
-    padding: '20px'
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '16px',
-    marginBottom: '20px'
-  },
-  backButton: {
-    padding: '10px 20px',
-    fontSize: '16px',
-    backgroundColor: '#6c757d',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer'
-  },
-  title: {
-    margin: 0,
-    fontSize: '28px',
-    color: 'var(--pico-color)'
-  },
-  card: {
-    padding: '16px',
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px',
-    backgroundColor: 'var(--pico-card-background-color)',
-    marginBottom: '20px',
-    fontSize: '16px',
-    color: 'var(--pico-muted-color)'
-  },
-  form: {
-    display: 'flex',
-    gap: '12px',
-    alignItems: 'flex-end',
-    marginBottom: '20px',
-    padding: '16px',
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px',
-    backgroundColor: 'var(--pico-card-background-color)'
-  },
-  field: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    fontSize: '14px',
-    color: 'var(--pico-muted-color)'
-  },
-  addButton: {
-    padding: '10px 20px',
-    fontSize: '16px',
-    backgroundColor: '#007bff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer'
-  },
-  sectionTitle: {
-    fontSize: '20px',
-    color: 'var(--pico-color)',
-    margin: '20px 0 12px 0'
-  },
-  empty: {
-    color: 'var(--pico-muted-color)',
-    fontStyle: 'italic'
-  },
-  table: {
-    width: '100%',
-    borderCollapse: 'collapse',
-    backgroundColor: 'var(--pico-card-background-color)',
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px'
-  },
-  th: {
-    textAlign: 'left',
-    padding: '10px 12px',
-    borderBottom: '2px solid var(--pico-muted-border-color)',
-    color: 'var(--pico-color)'
-  },
-  td: {
-    padding: '10px 12px',
-    borderBottom: '1px solid var(--pico-muted-border-color)',
-    color: 'var(--pico-muted-color)'
-  },
-  errorMessage: {
-    padding: '12px',
-    marginBottom: '16px',
-    backgroundColor: '#f8d7da',
-    color: '#721c24',
-    borderRadius: '4px'
-  },
-  successMessage: {
-    padding: '12px',
-    marginBottom: '16px',
-    backgroundColor: '#d4edda',
-    color: '#155724',
-    borderRadius: '4px'
-  }
-};
-
-export default TripDetailPage;

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShoppingTripsClient } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
+import { ShoppingBag } from 'lucide-react';
+import { EmptyState } from '../ui';
 
 const httpClient = createSingletonHttpClient();
 
@@ -63,22 +65,24 @@ export function TripsPage() {
 
   if (loading) {
     return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Loading Trips...</h1>
+      <div className="page">
+        <p className="muted">Loading trips…</p>
       </div>
     );
   }
 
   return (
-    <div style={styles.container}>
-      <h1 style={styles.title}>Shopping Trips</h1>
+    <div className="page">
+      <p className="eyebrow">Grocery workspace</p>
+      <h1 className="page-title">Shopping Trips</h1>
+      <p className="page-sub">Log each grocery run and keep track of what you bought.</p>
 
-      {error && <div style={styles.errorMessage}>{error}</div>}
-      {successMessage && <div style={styles.successMessage}>{successMessage}</div>}
+      {error && <div className="alert alert-error">{error}</div>}
+      {successMessage && <div className="alert alert-success">{successMessage}</div>}
 
-      <form style={styles.form} onSubmit={handleSubmit}>
-        <div style={styles.field}>
-          <label htmlFor="tripDate">Trip Date *</label>
+      <form className="card form-inline" onSubmit={handleSubmit}>
+        <div className="field">
+          <label htmlFor="tripDate">Trip Date</label>
           <input
             id="tripDate"
             type="date"
@@ -86,140 +90,52 @@ export function TripsPage() {
             onChange={(e) => setFormData({ ...formData, TripDate: e.target.value })}
           />
         </div>
-        <div style={styles.field}>
-          <label htmlFor="tripNote">Note</label>
+        <div className="field grow">
+          <label htmlFor="tripNote">
+            Note <span className="muted">(optional)</span>
+          </label>
           <input
             id="tripNote"
             type="text"
-            placeholder="Optional note"
+            placeholder="Add a note about this trip"
             value={formData.Note}
             onChange={(e) => setFormData({ ...formData, Note: e.target.value })}
           />
         </div>
-        <button type="submit" style={styles.createButton} disabled={isSubmitting}>
-          {isSubmitting ? 'Creating...' : 'Create Trip'}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Creating…' : 'Create Trip'}
         </button>
       </form>
 
+      <div className="list-head">
+        <h2>All trips</h2>
+      </div>
+
       {trips.length === 0 ? (
-        <p style={styles.empty}>No shopping trips yet.</p>
+        <EmptyState icon={ShoppingBag} text="No shopping trips yet." />
       ) : (
-        <div style={styles.list}>
+        <div className="grid">
           {trips.map((trip) => (
-            <div
+            <article
+              className="card card-click"
               key={trip.id}
-              style={styles.card}
               onClick={() => navigate(`/trips/${trip.id}`)}
             >
-              <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>Trip #{trip.id}</h3>
-                <span style={styles.cardTotal}>${trip.total.toFixed(2)}</span>
+              <div className="pc-top">
+                <span className="tile tile-produce">
+                  <ShoppingBag size={18} strokeWidth={2} />
+                </span>
+                <div className="pc-name">Trip #{trip.id}</div>
+                <span className="pc-price">${trip.total.toFixed(2)}</span>
               </div>
-              <p style={styles.cardMeta}>
-                {new Date(trip.tripDate).toLocaleDateString()} · {trip.itemCount} item(s)
+              <p className="pc-meta">
+                {new Date(trip.tripDate).toLocaleDateString()} · {trip.itemCount} items
               </p>
-              {trip.note && <p style={styles.cardNote}>{trip.note}</p>}
-            </div>
+              {trip.note && <p className="pc-meta">{trip.note}</p>}
+            </article>
           ))}
         </div>
       )}
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: '800px',
-    margin: '0 auto',
-    padding: '20px'
-  },
-  title: {
-    margin: '0 0 20px 0',
-    fontSize: '28px',
-    color: 'var(--pico-color)'
-  },
-  form: {
-    display: 'flex',
-    gap: '12px',
-    alignItems: 'flex-end',
-    marginBottom: '24px',
-    padding: '16px',
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px',
-    backgroundColor: 'var(--pico-card-background-color)'
-  },
-  field: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    fontSize: '14px',
-    color: 'var(--pico-muted-color)'
-  },
-  createButton: {
-    padding: '10px 20px',
-    fontSize: '16px',
-    backgroundColor: '#007bff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer'
-  },
-  empty: {
-    color: 'var(--pico-muted-color)',
-    fontStyle: 'italic'
-  },
-  list: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px'
-  },
-  card: {
-    padding: '16px',
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px',
-    backgroundColor: 'var(--pico-card-background-color)',
-    cursor: 'pointer',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
-  },
-  cardHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
-  cardTitle: {
-    margin: 0,
-    fontSize: '18px',
-    color: 'var(--pico-color)'
-  },
-  cardTotal: {
-    fontSize: '18px',
-    fontWeight: 'bold',
-    color: '#28a745'
-  },
-  cardMeta: {
-    margin: '6px 0 0 0',
-    fontSize: '14px',
-    color: 'var(--pico-muted-color)'
-  },
-  cardNote: {
-    margin: '6px 0 0 0',
-    fontSize: '14px',
-    color: 'var(--pico-muted-color)'
-  },
-  errorMessage: {
-    padding: '12px',
-    marginBottom: '16px',
-    backgroundColor: '#f8d7da',
-    color: '#721c24',
-    borderRadius: '4px'
-  },
-  successMessage: {
-    padding: '12px',
-    marginBottom: '16px',
-    backgroundColor: '#d4edda',
-    color: '#155724',
-    borderRadius: '4px'
-  }
-};
-
-export default TripsPage;

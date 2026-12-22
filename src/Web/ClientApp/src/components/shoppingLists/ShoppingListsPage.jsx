@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShoppingListsClient } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
+import { ClipboardList } from 'lucide-react';
+import { EmptyState } from '../ui';
 
 const httpClient = createSingletonHttpClient();
 
@@ -60,22 +62,24 @@ export function ShoppingListsPage() {
 
   if (loading) {
     return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Loading Shopping Lists...</h1>
+      <div className="page">
+        <p className="muted">Loading shopping lists…</p>
       </div>
     );
   }
 
   return (
-    <div style={styles.container}>
-      <h1 style={styles.title}>Shopping Lists</h1>
+    <div className="page">
+      <p className="eyebrow">Grocery workspace</p>
+      <h1 className="page-title">Shopping Lists</h1>
+      <p className="page-sub">Plan your runs before you go and tick items off as you buy.</p>
 
-      {error && <div style={styles.errorMessage}>{error}</div>}
-      {successMessage && <div style={styles.successMessage}>{successMessage}</div>}
+      {error && <div className="alert alert-error">{error}</div>}
+      {successMessage && <div className="alert alert-success">{successMessage}</div>}
 
-      <form style={styles.form} onSubmit={handleSubmit}>
-        <div style={styles.field}>
-          <label htmlFor="listName">List Name *</label>
+      <form className="card form-inline" onSubmit={handleSubmit}>
+        <div className="field grow">
+          <label htmlFor="listName">List Name</label>
           <input
             id="listName"
             type="text"
@@ -84,123 +88,43 @@ export function ShoppingListsPage() {
             onChange={(e) => setName(e.target.value)}
           />
         </div>
-        <button type="submit" style={styles.createButton} disabled={isSubmitting}>
-          {isSubmitting ? 'Creating...' : 'Create List'}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Creating…' : 'Create List'}
         </button>
       </form>
 
+      <div className="list-head">
+        <h2>All lists</h2>
+      </div>
+
       {lists.length === 0 ? (
-        <p style={styles.empty}>No shopping lists yet.</p>
+        <EmptyState icon={ClipboardList} text="No shopping lists yet." />
       ) : (
-        <div style={styles.list}>
+        <div className="grid">
           {lists.map((list) => (
-            <div
+            <article
+              className="card card-click"
               key={list.id}
-              style={styles.card}
               onClick={() => navigate(`/shopping-lists/${list.id}`)}
             >
-              <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>{list.name}</h3>
-                <span style={styles.cardProgress}>{list.purchasedCount}/{list.itemCount} purchased</span>
+              <div className="pc-top">
+                <span className="tile tile-default">
+                  <ClipboardList size={18} strokeWidth={2} />
+                </span>
+                <div>
+                  <div className="pc-name">{list.name}</div>
+                  <span className="badge badge-under">
+                    {list.purchasedCount}/{list.itemCount} purchased
+                  </span>
+                </div>
               </div>
-              <p style={styles.cardMeta}>
-                {new Date(list.createdDate).toLocaleDateString()} · {list.itemCount} item(s)
+              <p className="pc-meta">
+                {new Date(list.createdDate).toLocaleDateString()} · {list.itemCount} items
               </p>
-            </div>
+            </article>
           ))}
         </div>
       )}
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: '800px',
-    margin: '0 auto',
-    padding: '20px'
-  },
-  title: {
-    margin: '0 0 20px 0',
-    fontSize: '28px',
-    color: 'var(--pico-color)'
-  },
-  form: {
-    display: 'flex',
-    gap: '12px',
-    alignItems: 'flex-end',
-    marginBottom: '24px',
-    padding: '16px',
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px',
-    backgroundColor: 'var(--pico-card-background-color)'
-  },
-  field: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    fontSize: '14px',
-    color: 'var(--pico-muted-color)'
-  },
-  createButton: {
-    padding: '10px 20px',
-    fontSize: '16px',
-    backgroundColor: '#007bff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer'
-  },
-  empty: {
-    color: 'var(--pico-muted-color)',
-    fontStyle: 'italic'
-  },
-  list: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px'
-  },
-  card: {
-    padding: '16px',
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px',
-    backgroundColor: 'var(--pico-card-background-color)',
-    cursor: 'pointer',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
-  },
-  cardHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
-  cardTitle: {
-    margin: 0,
-    fontSize: '18px',
-    color: 'var(--pico-color)'
-  },
-  cardProgress: {
-    fontSize: '14px',
-    color: '#28a745'
-  },
-  cardMeta: {
-    margin: '6px 0 0 0',
-    fontSize: '14px',
-    color: 'var(--pico-muted-color)'
-  },
-  errorMessage: {
-    padding: '12px',
-    marginBottom: '16px',
-    backgroundColor: '#f8d7da',
-    color: '#721c24',
-    borderRadius: '4px'
-  },
-  successMessage: {
-    padding: '12px',
-    marginBottom: '16px',
-    backgroundColor: '#d4edda',
-    color: '#155724',
-    borderRadius: '4px'
-  }
-};
-
-export default ShoppingListsPage;

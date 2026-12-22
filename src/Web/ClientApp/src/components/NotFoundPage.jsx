@@ -1,31 +1,20 @@
 import { Link } from 'react-router-dom';
+import { ArrowLeft, MapPinOff } from 'lucide-react';
 
 export function NotFoundPage() {
   return (
-    <div style={styles.container}>
-      <h1 style={styles.title}>Page not found</h1>
-      <p style={styles.message}>
-        The page you are looking for does not exist.
-      </p>
-      <Link to="/products">Back to Products</Link>
+    <div className="page center">
+      <span className="section-icon">
+        <MapPinOff size={20} strokeWidth={2} />
+      </span>
+      <h1 className="page-title">Page not found</h1>
+      <p className="page-sub">The page you are looking for does not exist.</p>
+      <Link to="/products" className="back-link">
+        <ArrowLeft size={14} />
+        Back to Products
+      </Link>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: '600px',
-    margin: '0 auto',
-    padding: '20px',
-    textAlign: 'center'
-  },
-  title: {
-    marginBottom: '12px'
-  },
-  message: {
-    color: 'var(--pico-muted-color)',
-    marginBottom: '20px'
-  }
-};
 
 export default NotFoundPage;

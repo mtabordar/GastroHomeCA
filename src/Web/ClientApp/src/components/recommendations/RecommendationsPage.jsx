@@ -1,6 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import {
+  ShoppingBag,
+  CalendarDays,
+  ArrowDownRight,
+  TrendingUp,
+  ShoppingBasket,
+  Sparkles,
+} from 'lucide-react';
 import { RecommendationsClient } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
+import { EmptyState } from '../ui';
 
 const httpClient = createSingletonHttpClient();
 
@@ -8,26 +17,33 @@ function formatDate(value) {
   return value ? new Date(value).toLocaleDateString() : '-';
 }
 
-function ProductList({ title, items, emptyText, renderDetail }) {
+function RecommendationSection({ icon: Icon, title, items, emptyText, badgeClass, renderDetail }) {
   return (
-    <div style={styles.section}>
-      <h2 style={styles.sectionTitle}>{title}</h2>
+    <>
+      <div className="section-head">
+        <span className="section-icon">
+          <Icon size={15} strokeWidth={2} />
+        </span>
+        <h2>{title}</h2>
+      </div>
       {items.length === 0 ? (
-        <p style={styles.empty}>{emptyText}</p>
+        <EmptyState icon={Icon} text={emptyText} />
       ) : (
-        <div style={styles.list}>
+        <div className="grid">
           {items.map((item) => (
-            <div key={item.productId} style={styles.card}>
-              <div style={styles.cardHeader}>
-                <span style={styles.cardTitle}>{item.productName}</span>
-                {item.category && <span style={styles.cardBadge}>{item.category}</span>}
+            <article className="card" key={item.productId}>
+              <div className="pc-top">
+                <span className="pc-name">{item.productName}</span>
+                {item.category && (
+                  <span className={`badge ${badgeClass || ''}`}>{item.category}</span>
+                )}
               </div>
-              <p style={styles.cardMeta}>{renderDetail(item)}</p>
-            </div>
+              <p className="pc-meta">{renderDetail(item)}</p>
+            </article>
           ))}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -55,24 +71,32 @@ export function RecommendationsPage() {
   }, []);
 
   return (
-    <div style={styles.container}>
-      <h1 style={styles.title}>Recommendations</h1>
+    <div className="page">
+      <p className="eyebrow">
+        <Sparkles size={13} />
+        Grocery insights
+      </p>
+      <h1 className="page-title">Recommendations</h1>
+      <p className="page-sub">What to buy next, what to watch, and where you can save.</p>
 
-      {error && <div style={styles.errorMessage}>{error}</div>}
+      {error && <div className="alert alert-error">{error}</div>}
 
       {loading ? (
-        <p style={styles.empty}>Loading...</p>
+        <p className="muted">Loading…</p>
       ) : !recommendations ? null : (
         <>
-          <ProductList
+          <RecommendationSection
+            icon={ShoppingBag}
             title="Running out soon"
             items={recommendations.runningOutSoon}
             emptyText="Nothing is expected to run out soon."
+            badgeClass="badge-under"
             renderDetail={(item) =>
               `Purchased every ~${item.averageIntervalDays.toFixed(0)} days · last purchased ${formatDate(item.lastPurchasedDate)} (${item.daysSinceLastPurchase} days ago)`
             }
           />
-          <ProductList
+          <RecommendationSection
+            icon={CalendarDays}
             title="Overdue"
             items={recommendations.overdueProducts}
             emptyText="No product is overdue relative to its usual purchase interval."
@@ -80,23 +104,26 @@ export function RecommendationsPage() {
               `Purchased every ~${item.averageIntervalDays.toFixed(0)} days · last purchased ${formatDate(item.lastPurchasedDate)} (${item.daysSinceLastPurchase} days ago)`
             }
           />
-          <ProductList
-            title="Price drop"
+          <RecommendationSection
+            icon={ArrowDownRight}
+            title="Price drops"
             items={recommendations.priceDrops}
             emptyText="No current price is lower than the last recorded price."
             renderDetail={(item) =>
               `Was $${item.previousPrice.toFixed(2)} · now $${item.currentPrice.toFixed(2)} (save $${(item.previousPrice - item.currentPrice).toFixed(2)})`
             }
           />
-          <ProductList
-            title="Quantity trend"
+          <RecommendationSection
+            icon={TrendingUp}
+            title="Quantity trends"
             items={recommendations.quantityTrends}
             emptyText="No product shows an increasing purchase quantity."
             renderDetail={(item) =>
               `Average quantity ${item.averageQuantityPerPurchase.toFixed(1)} → recent ${item.recentAverageQuantity.toFixed(1)} per purchase`
             }
           />
-          <ProductList
+          <RecommendationSection
+            icon={ShoppingBasket}
             title="Most purchased"
             items={recommendations.frequentProducts}
             emptyText="No purchase patterns yet."
@@ -109,72 +136,5 @@ export function RecommendationsPage() {
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: '800px',
-    margin: '0 auto',
-    padding: '20px'
-  },
-  title: {
-    margin: '0 0 20px 0',
-    fontSize: '28px',
-    color: 'var(--pico-color)'
-  },
-  section: {
-    marginBottom: '24px'
-  },
-  sectionTitle: {
-    margin: '0 0 10px 0',
-    fontSize: '18px',
-    color: 'var(--pico-color)'
-  },
-  list: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '10px'
-  },
-  card: {
-    padding: '14px 16px',
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px',
-    backgroundColor: 'var(--pico-card-background-color)',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
-  },
-  cardHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
-  cardTitle: {
-    fontSize: '15px',
-    fontWeight: 'bold',
-    color: 'var(--pico-color)'
-  },
-  cardBadge: {
-    fontSize: '12px',
-    padding: '2px 8px',
-    borderRadius: '10px',
-    backgroundColor: 'var(--pico-muted-border-color)',
-    color: 'var(--pico-muted-color)'
-  },
-  cardMeta: {
-    margin: '6px 0 0 0',
-    fontSize: '13px',
-    color: 'var(--pico-muted-color)'
-  },
-  empty: {
-    color: 'var(--pico-muted-color)',
-    fontStyle: 'italic',
-    margin: '0'
-  },
-  errorMessage: {
-    padding: '12px',
-    marginBottom: '16px',
-    backgroundColor: '#f8d7da',
-    color: '#721c24',
-    borderRadius: '4px'
-  }
-};
 
 export default RecommendationsPage;

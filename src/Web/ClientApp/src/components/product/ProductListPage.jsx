@@ -1,16 +1,22 @@
-import React, { useState, useEffect } from 'react';
-import { ProductsClient, ProductDto } from '../../web-api-client';
-import { createSingletonHttpClient } from '../../api-http-client';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ProductsClient, CategoriesClient } from '../../web-api-client';
+import { createSingletonHttpClient } from '../../api-http-client';
+import { Eye, Pencil, Trash2, Search, Plus, Leaf, Barcode } from 'lucide-react';
+import { CategoryTile, HeroIllustration, EmptyState } from '../ui';
 
 const httpClient = createSingletonHttpClient();
 const productsClient = new ProductsClient(null, httpClient);
 
 export function ProductListPage() {
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -25,216 +31,153 @@ export function ProductListPage() {
       }
     };
 
-    fetchProducts();
-  }, []);
-  const handleViewProduct = (productId) => {
-    navigate(`/product/${productId}`);
-  };
+    const fetchCategories = async () => {
+      try {
+        const client = new CategoriesClient(null, httpClient);
+        const result = await client.categoriesAll();
+        setCategories(result || []);
+      } catch {
+        setCategories([]);
+      }
+    };
 
-  const handleEditProduct = (productId) => {
-    navigate(`/product/${productId}/edit`);
-  };
+    fetchProducts();
+    fetchCategories();
+  }, []);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return products.filter((p) => {
+      if (category && p.category !== category) return false;
+      if (q && !p.name.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [products, query, category]);
+
+  const handleViewProduct = (productId) => navigate(`/product/${productId}`);
+  const handleEditProduct = (productId) => navigate(`/product/${productId}/edit`);
 
   const handleDeleteProduct = async (productId) => {
     if (!confirm('Are you sure you want to delete this product?')) return;
     try {
       await productsClient.productsDELETE(productId);
-      setProducts(products.filter(p => p.id !== productId));
+      setProducts(products.filter((p) => p.id !== productId));
     } catch (err) {
       setError(err.message || 'Failed to delete product');
     }
   };
 
-  const handleCreateNew = () => {
-    navigate('/product');
-  };
+  const handleCreateNew = () => navigate('/product');
 
   if (loading) {
     return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Loading Products...</h1>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div style={styles.container}>
-        <h1 style={styles.title}>Error</h1>
-        <div style={styles.errorMessage}>{error}</div>
+      <div className="page">
+        <p className="muted">Loading products…</p>
       </div>
     );
   }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <h1 style={styles.title}>Product Management</h1>
-        <button style={styles.createNewButton} onClick={handleCreateNew}>
-          + Create New Product
-        </button>
+    <div className="page">
+      <section className="hero">
+        <div className="hero-inner">
+          <div className="hero-copy">
+            <span className="pill">
+              <Leaf size={13} strokeWidth={2.2} />
+              Your grocery workspace
+            </span>
+            <h1 className="hero-title">Product Management</h1>
+            <p className="hero-sub">
+              Keep your grocery essentials organized, track prices, and see what's in your
+              pantry at a glance.
+            </p>
+            <button onClick={handleCreateNew}>
+              <Plus size={16} strokeWidth={2.4} />
+              Create New Product
+            </button>
+          </div>
+          <div className="hero-art">
+            <HeroIllustration />
+          </div>
+        </div>
+      </section>
+
+      {error && <div className="alert alert-error">{error}</div>}
+
+      <div className="list-head">
+        <div>
+          <h2>
+            All products <span className="count-pill">{filtered.length}</span>
+          </h2>
+          <p className="muted list-sub">Browse and manage the items in your catalog.</p>
+        </div>
+        <div className="toolbar">
+          <div className="search-box">
+            <Search size={15} />
+            <input
+              type="search"
+              placeholder="Search products…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">All categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.name}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-      {products.length === 0 ? (
-        <div style={styles.noProducts}>
-          <p>No products found. Create your first product!</p>
-        </div>
+      {filtered.length === 0 ? (
+        <EmptyState text="No products found. Create your first product!" />
       ) : (
-        <div style={styles.grid}>
-          {products.map((product) => (
-            <div key={product.id} style={styles.card}>
-              <div style={styles.cardHeader}>
-                <h3 style={styles.cardTitle}>{product.name}</h3>
-                <span style={styles.price}>{product.currentPrice.toFixed(2)}</span>
-              </div>
-              <div style={styles.cardBody}>
-                <p><strong>Category:</strong> {product.category}</p>
-                {product.barcode && (
-                  <p><strong>Barcode:</strong> {product.barcode}</p>
-                )}
-                <p><strong>ID:</strong> {product.id}</p>
-              </div>
-              <div style={styles.cardFooter}>
-                <div style={styles.buttonGroup}>
-                  <button
-                    style={styles.viewButton}
-                    onClick={() => handleViewProduct(product.id)}
-                  >
-                    View
-                  </button>
-                  <button
-                    style={styles.editButton}
-                    onClick={() => handleEditProduct(product.id)}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    style={styles.deleteButton}
-                    onClick={() => handleDeleteProduct(product.id)}
-                  >
-                    Delete
-                  </button>
+        <div className="grid">
+          {filtered.map((product) => (
+            <article className="card" key={product.id}>
+              <div className="pc-top">
+                <CategoryTile category={product.category} />
+                <div>
+                  <div className="pc-name">{product.name}</div>
+                  <span className="badge badge-under">{product.category}</span>
                 </div>
+                <span className="pc-price">${product.currentPrice.toFixed(2)}</span>
               </div>
-            </div>
+              <p className="pc-meta">
+                <span>ID #{product.id}</span>
+                {product.barcode && (
+                  <>
+                    <span>·</span>
+                    <Barcode size={14} />
+                    <span>{product.barcode}</span>
+                  </>
+                )}
+              </p>
+              <div className="pc-actions">
+                <button className="card-link" onClick={() => handleViewProduct(product.id)}>
+                  <Eye size={14} />
+                  View
+                </button>
+                <button className="card-link" onClick={() => handleEditProduct(product.id)}>
+                  <Pencil size={14} />
+                  Edit
+                </button>
+                <span className="spacer" />
+                <button
+                  className="card-link danger"
+                  onClick={() => handleDeleteProduct(product.id)}
+                >
+                  <Trash2 size={14} />
+                  Delete
+                </button>
+              </div>
+            </article>
           ))}
         </div>
       )}
     </div>
   );
 }
-
-const styles = {
-  container: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '20px'
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '30px'
-  },
-  title: {
-    margin: 0,
-    color: 'var(--pico-color)'
-  },
-  createNewButton: {
-    padding: '12px 24px',
-    fontSize: '16px',
-    backgroundColor: '#28a745',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s'
-  },
-  noProducts: {
-    textAlign: 'center',
-    padding: '60px 20px',
-    backgroundColor: 'var(--pico-card-sectioning-background-color)',
-    borderRadius: '8px'
-  },
-  grid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-    gap: '20px'
-  },
-  card: {
-    border: '1px solid var(--pico-muted-border-color)',
-    borderRadius: '8px',
-    padding: '20px',
-    backgroundColor: 'var(--pico-card-background-color)',
-    transition: 'box-shadow 0.2s',
-    cursor: 'pointer'
-  },
-  cardHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '15px'
-  },
-  cardTitle: {
-    margin: 0,
-    fontSize: '18px',
-    color: 'var(--pico-color)'
-  },
-  price: {
-    fontSize: '20px',
-    fontWeight: '600',
-    color: '#007bff'
-  },
-  cardBody: {
-    fontSize: '14px',
-    color: 'var(--pico-muted-color)'
-  },
-  cardFooter: {
-    marginTop: '15px',
-    textAlign: 'right'
-  },
-  buttonGroup: {
-    display: 'flex',
-    gap: '8px',
-    justifyContent: 'flex-end'
-  },
-  viewButton: {
-    padding: '10px 20px',
-    fontSize: '14px',
-    backgroundColor: '#007bff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s'
-  },
-  editButton: {
-    padding: '10px 20px',
-    fontSize: '14px',
-    backgroundColor: '#ffc107',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s'
-  },
-  deleteButton: {
-    padding: '10px 20px',
-    fontSize: '14px',
-    backgroundColor: '#dc3545',
-    color: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s'
-  },
-  errorMessage: {
-    padding: '15px',
-    backgroundColor: '#f8d7da',
-    color: '#721c24',
-    borderRadius: '4px'
-  }
-};
-
-export default ProductListPage;
-
