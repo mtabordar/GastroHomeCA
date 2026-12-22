@@ -12,12 +12,13 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 - **Historial de Precios:** Registro automático cada vez que se compra un producto (al agregar un artículo a un viaje de compra, con el precio pagado); visualización en el detalle del producto (`GET /api/PriceHistory/{productId}`)
 - **Viajes de Compra:** Crear viajes con fecha y nota, agregar productos comprados con cantidad y precio pagado, totales por viaje, lista con resumen de gastos y detalle con artículos (`/api/ShoppingTrips`)
 - **Historial de Compras:** Consulta de todas las compras registradas en viajes de compra con filtros por rango de fechas, producto y viaje (`GET /api/PurchaseHistory`); resumen con total gastado, conteos y frecuencia de compras por producto (`GET /api/PurchaseHistory/summary`); página de historial en el frontend (`/purchase-history`)
+- **Recomendaciones Inteligentes:** Sugerencias basadas en patrones del historial de compras (`GET /api/Recommendations`): productos frecuentes, productos atrasados respecto a su intervalo habitual, tendencias de cantidad creciente, bajadas de precio y productos por agotarse; página en el frontend (`/recommendations`)
 
 ### 🔲 En progreso
 - **Listas de Compras:** Crear listas de compras con nombre, agregar productos, marcar como comprados, cantidad y notas (estructura de carpetas creada en `src/Application/ShoppingLists`, sin implementar)
 
 ### 🔲 Pendientes
-- Recomendaciones inteligentes
+- (ninguno adicional; ver "Funcionalidades Pendientes" de Productos y prioridades abajo)
 
 ### ❌ Removidas
 - **Listas de Tareas:** Removidas del proyecto (commit e7e222e)
@@ -74,17 +75,18 @@ Consultar y analizar todas las compras realizadas a lo largo del tiempo.
 
 ---
 
-## 4. Recomendaciones Inteligentes
+## 4. Recomendaciones Inteligentes ✅
 
 ### Descripción
 Sugerir productos para comprar basándose en el historial y patrones del usuario.
 
-### Requisitos Funcionales
-- Sugerir productos por frecuencia de compra anterior
-- Alertar cuando un producto no se ha comprado en más tiempo del habitual
-- Sugerir productos basándose en tendencias de cantidad
-- Notificar cuando el precio de un producto habitual ha bajado
-- Lista de "próximamente se acabará" basada en consumo
+### Requisitos Funcionales (implementados en `GET /api/Recommendations`)
+- Sugerir productos por frecuencia de compra anterior (`frequentProducts`: mínimo 2 compras, top 10)
+- Alertar cuando un producto no se ha comprado en más tiempo del habitual (`overdueProducts`: días desde la última compra ≥ 1.5× el intervalo promedio entre compras)
+- Sugerir productos basándose en tendencias de cantidad (`quantityTrends`: promedio de las últimas 3 compras mayor que el promedio general, mínimo 4 compras)
+- Notificar cuando el precio de un producto habitual ha bajado (`priceDrops`: precio actual del producto menor al último precio registrado en el historial de precios)
+- Lista de "próximamente se acabará" basada en consumo (`runningOutSoon`: días desde la última compra entre 0.8× y 1.5× el intervalo promedio)
+- Página de recomendaciones en el frontend (`/recommendations`) con enlace en la navegación
 
 ---
 

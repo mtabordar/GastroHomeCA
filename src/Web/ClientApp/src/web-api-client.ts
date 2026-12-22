@@ -445,6 +445,59 @@ export class PurchaseHistoryClient {
     }
 }
 
+export class RecommendationsClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * Get intelligent purchase recommendations
+     * @return OK
+     */
+    recommendations(): Promise<RecommendationsDto> {
+        let url_ = this.baseUrl + "/api/Recommendations";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processRecommendations(_response);
+        });
+    }
+
+    protected processRecommendations(response: Response): Promise<RecommendationsDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = RecommendationsDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<RecommendationsDto>(null as any);
+    }
+}
+
 export class ShoppingTripsClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
     private baseUrl: string;
@@ -1023,6 +1076,98 @@ export interface IProductPurchaseFrequencyDto {
     [key: string]: any;
 }
 
+export class ProductRecommendationDto implements IProductRecommendationDto {
+    productId?: number;
+    productName?: string;
+    category?: string;
+    timesPurchased?: number;
+    totalQuantity?: number;
+    lastPurchasedDate?: Date | undefined;
+    daysSinceLastPurchase?: number;
+    averageIntervalDays?: number;
+    averageQuantityPerPurchase?: number;
+    recentAverageQuantity?: number;
+    currentPrice?: number;
+    previousPrice?: number;
+
+    [key: string]: any;
+
+    constructor(data?: IProductRecommendationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.productId = _data["productId"];
+            this.productName = _data["productName"];
+            this.category = _data["category"];
+            this.timesPurchased = _data["timesPurchased"];
+            this.totalQuantity = _data["totalQuantity"];
+            this.lastPurchasedDate = _data["lastPurchasedDate"] ? new Date(_data["lastPurchasedDate"].toString()) : undefined as any;
+            this.daysSinceLastPurchase = _data["daysSinceLastPurchase"];
+            this.averageIntervalDays = _data["averageIntervalDays"];
+            this.averageQuantityPerPurchase = _data["averageQuantityPerPurchase"];
+            this.recentAverageQuantity = _data["recentAverageQuantity"];
+            this.currentPrice = _data["currentPrice"];
+            this.previousPrice = _data["previousPrice"];
+        }
+    }
+
+    static fromJS(data: any): ProductRecommendationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProductRecommendationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["productId"] = this.productId;
+        data["productName"] = this.productName;
+        data["category"] = this.category;
+        data["timesPurchased"] = this.timesPurchased;
+        data["totalQuantity"] = this.totalQuantity;
+        data["lastPurchasedDate"] = this.lastPurchasedDate ? this.lastPurchasedDate.toISOString() : undefined as any;
+        data["daysSinceLastPurchase"] = this.daysSinceLastPurchase;
+        data["averageIntervalDays"] = this.averageIntervalDays;
+        data["averageQuantityPerPurchase"] = this.averageQuantityPerPurchase;
+        data["recentAverageQuantity"] = this.recentAverageQuantity;
+        data["currentPrice"] = this.currentPrice;
+        data["previousPrice"] = this.previousPrice;
+        return data;
+    }
+}
+
+export interface IProductRecommendationDto {
+    productId?: number;
+    productName?: string;
+    category?: string;
+    timesPurchased?: number;
+    totalQuantity?: number;
+    lastPurchasedDate?: Date | undefined;
+    daysSinceLastPurchase?: number;
+    averageIntervalDays?: number;
+    averageQuantityPerPurchase?: number;
+    recentAverageQuantity?: number;
+    currentPrice?: number;
+    previousPrice?: number;
+
+    [key: string]: any;
+}
+
 export class PurchaseHistoryEntryDto implements IPurchaseHistoryEntryDto {
     shoppingTripItemId?: number;
     shoppingTripId?: number;
@@ -1171,6 +1316,110 @@ export interface IPurchaseSummaryDto {
     productCount?: number;
     totalSpent?: number;
     topProducts?: ProductPurchaseFrequencyDto[];
+
+    [key: string]: any;
+}
+
+export class RecommendationsDto implements IRecommendationsDto {
+    frequentProducts?: ProductRecommendationDto[];
+    overdueProducts?: ProductRecommendationDto[];
+    quantityTrends?: ProductRecommendationDto[];
+    priceDrops?: ProductRecommendationDto[];
+    runningOutSoon?: ProductRecommendationDto[];
+
+    [key: string]: any;
+
+    constructor(data?: IRecommendationsDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["frequentProducts"])) {
+                this.frequentProducts = [] as any;
+                for (let item of _data["frequentProducts"])
+                    this.frequentProducts!.push(ProductRecommendationDto.fromJS(item));
+            }
+            if (Array.isArray(_data["overdueProducts"])) {
+                this.overdueProducts = [] as any;
+                for (let item of _data["overdueProducts"])
+                    this.overdueProducts!.push(ProductRecommendationDto.fromJS(item));
+            }
+            if (Array.isArray(_data["quantityTrends"])) {
+                this.quantityTrends = [] as any;
+                for (let item of _data["quantityTrends"])
+                    this.quantityTrends!.push(ProductRecommendationDto.fromJS(item));
+            }
+            if (Array.isArray(_data["priceDrops"])) {
+                this.priceDrops = [] as any;
+                for (let item of _data["priceDrops"])
+                    this.priceDrops!.push(ProductRecommendationDto.fromJS(item));
+            }
+            if (Array.isArray(_data["runningOutSoon"])) {
+                this.runningOutSoon = [] as any;
+                for (let item of _data["runningOutSoon"])
+                    this.runningOutSoon!.push(ProductRecommendationDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): RecommendationsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new RecommendationsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.frequentProducts)) {
+            data["frequentProducts"] = [];
+            for (let item of this.frequentProducts)
+                data["frequentProducts"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.overdueProducts)) {
+            data["overdueProducts"] = [];
+            for (let item of this.overdueProducts)
+                data["overdueProducts"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.quantityTrends)) {
+            data["quantityTrends"] = [];
+            for (let item of this.quantityTrends)
+                data["quantityTrends"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.priceDrops)) {
+            data["priceDrops"] = [];
+            for (let item of this.priceDrops)
+                data["priceDrops"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.runningOutSoon)) {
+            data["runningOutSoon"] = [];
+            for (let item of this.runningOutSoon)
+                data["runningOutSoon"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IRecommendationsDto {
+    frequentProducts?: ProductRecommendationDto[];
+    overdueProducts?: ProductRecommendationDto[];
+    quantityTrends?: ProductRecommendationDto[];
+    priceDrops?: ProductRecommendationDto[];
+    runningOutSoon?: ProductRecommendationDto[];
 
     [key: string]: any;
 }
