@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { CategoriesClient } from '../../web-api-client';
+import { createSingletonHttpClient } from '../../api-http-client';
 import { extractApiErrorMessage, readProblemDetails } from './problemDetails';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_APP_API_URL || 'http://localhost:5000';
+const httpClient = createSingletonHttpClient();
 
 export function CreateProductPage() {
   const [formData, setFormData] = useState({
@@ -16,7 +19,21 @@ export function CreateProductPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const client = new CategoriesClient(null, httpClient);
+        const result = await client.categoriesAll();
+        setCategories(result || []);
+      } catch {
+        setCategories([]);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   const requiredFields = ['Name', 'Category'];
 
@@ -131,16 +148,28 @@ export function CreateProductPage() {
           <label style={styles.label} htmlFor="Category">
             Category *
           </label>
-          <input
+          <select
             style={styles.input}
-            type="text"
             id="Category"
             name="Category"
             value={formData.Category}
             onChange={handleChange}
-            placeholder="Enter product category"
-            disabled={isSubmitting}
-          />
+            disabled={isSubmitting || categories.length === 0}
+          >
+            <option value="">
+              {categories.length === 0 ? 'No categories available' : 'Select a category...'}
+            </option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.name}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          {categories.length === 0 && (
+            <span style={styles.errorText}>
+              No categories yet. <Link to="/categories">Create one first</Link>.
+            </span>
+          )}
           {errors.Category && <span style={styles.errorText}>{errors.Category}</span>}
         </div>
 

@@ -6,6 +6,8 @@ public interface IApplicationDbContext
 {
     DbSet<Product> Products { get; }
 
+    DbSet<Category> Categories { get; }
+
     DbSet<PriceHistory> PriceHistories { get; }
 
     DbSet<ShoppingTrip> ShoppingTrips { get; }

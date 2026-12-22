@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ProductsClient, ProductDto } from '../../web-api-client';
+import { ProductsClient, ProductDto, CategoriesClient } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
 import { extractApiErrorMessage } from './problemDetails';
 
@@ -20,8 +20,22 @@ export function EditProductPage() {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState([]);
 
   const requiredFields = ['Name', 'Category'];
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const client = new CategoriesClient(null, httpClient);
+        const result = await client.categoriesAll();
+        setCategories(result || []);
+      } catch {
+        setCategories([]);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -169,16 +183,29 @@ export function EditProductPage() {
           <label style={styles.label} htmlFor="Category">
             Category *
           </label>
-          <input
+          <select
             style={styles.input}
-            type="text"
             id="Category"
             name="Category"
             value={formData.Category}
             onChange={handleChange}
-            placeholder="Enter product category"
             disabled={isSubmitting}
-          />
+          >
+            <option value="">Select a category...</option>
+            {formData.Category && !categories.some((c) => c.name === formData.Category) && (
+              <option value={formData.Category}>{formData.Category} (not in list)</option>
+            )}
+            {categories.map((category) => (
+              <option key={category.id} value={category.name}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          {categories.length === 0 && (
+            <span style={styles.errorText}>
+              No categories yet. <a href="/categories">Create one first</a>.
+            </span>
+          )}
           {errors.Category && <span style={styles.errorText}>{errors.Category}</span>}
         </div>
 

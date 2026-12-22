@@ -14,6 +14,7 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 - **Historial de Compras:** Consulta de todas las compras registradas en viajes de compra con filtros por rango de fechas, producto y viaje (`GET /api/PurchaseHistory`); resumen con total gastado, conteos y frecuencia de compras por producto (`GET /api/PurchaseHistory/summary`); página de historial en el frontend (`/purchase-history`)
 - **Recomendaciones Inteligentes:** Sugerencias basadas en patrones del historial de compras (`GET /api/Recommendations`): productos frecuentes, productos atrasados respecto a su intervalo habitual, tendencias de cantidad creciente, bajadas de precio y productos por agotarse; página en el frontend (`/recommendations`)
 - **Listas de Compras:** Crear listas con nombre, agregar productos con cantidad y notas, marcar/desmarcar como comprados, progreso por lista (`/api/ShoppingLists`); páginas en el frontend (`/shopping-lists` y `/shopping-lists/:id`)
+- **Gestión de Categorías:** CRUD de categorías predefinidas con nombre único (`/api/Categories`); página de gestión en el frontend (`/categories`); los formularios de producto seleccionan categoría desde la lista en lugar de texto libre; no se puede eliminar una categoría en uso por productos
 
 ### 🔲 En progreso
 - (ninguno adicional)
@@ -24,6 +25,7 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 ### ❌ Removidas
 - **Listas de Tareas:** Removidas del proyecto (commit e7e222e)
 - **Autenticación:** API de usuarios y autenticación removidas (commit ee03bc2)
+- **Control de Inventario:** Removido del alcance (cantidad disponible de productos)
 
 ---
 
@@ -35,10 +37,10 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 - Eliminar productos
 - Ver lista de todos los productos
 - Ver detalle de un producto
+- Organizar productos por categorías predefinidas (gestión en `/categories`; el crear/editar producto usa un selector de categorías)
 
 ### Funcionalidades Pendientes
-- **Gestión de Categorías:** Organizar productos por categorías predefinidas en lugar de texto libre
-- **Control de Inventario:** Registrar cantidad disponible de cada producto
+- (ninguna)
 
 ---
 
@@ -118,9 +120,7 @@ Sugerir productos para comprar basándose en el historial y patrones del usuario
 | 3 | Historial de Compras | Necesario para recomendaciones |
 | 4 | Historial de Precios | Complementa historial de compras |
 | 5 | Recomendaciones Inteligentes | Depende de historiales previos |
-| 6 | Gestión de Categorías | Mejora organización de productos |
-| 7 | Control de Inventario | Útil pero no crítico |
-| 8 | Búsqueda por Código de Barras | Mejora UX pero no esencial |
+| 6 | Búsqueda por Código de Barras | Mejora UX pero no esencial |
 
 ---
 

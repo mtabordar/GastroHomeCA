@@ -8,6 +8,7 @@ import { ShoppingListsPage } from "./components/shoppingLists";
 import { ShoppingListDetailPage } from "./components/shoppingLists";
 import { PurchaseHistoryPage } from "./components/purchaseHistory";
 import { RecommendationsPage } from "./components/recommendations";
+import { CategoriesPage } from "./components/categories";
 import { NotFoundPage } from "./components/NotFoundPage";
 
 const AppRoutes = [
@@ -42,6 +43,10 @@ const AppRoutes = [
   {
     path: '/shopping-lists/:id',
     element: <ShoppingListDetailPage />
+  },
+  {
+    path: '/categories',
+    element: <CategoriesPage />
   },
   {
     path: '/trips',
