@@ -138,7 +138,7 @@ const styles = {
   },
   title: {
     margin: 0,
-    color: '#333'
+    color: 'var(--pico-color)'
   },
   createNewButton: {
     padding: '12px 24px',
@@ -153,7 +153,7 @@ const styles = {
   noProducts: {
     textAlign: 'center',
     padding: '60px 20px',
-    backgroundColor: '#f9f9f9',
+    backgroundColor: 'var(--pico-card-sectioning-background-color)',
     borderRadius: '8px'
   },
   grid: {
@@ -162,10 +162,10 @@ const styles = {
     gap: '20px'
   },
   card: {
-    border: '1px solid #ddd',
+    border: '1px solid var(--pico-muted-border-color)',
     borderRadius: '8px',
     padding: '20px',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--pico-card-background-color)',
     transition: 'box-shadow 0.2s',
     cursor: 'pointer'
   },
@@ -178,7 +178,7 @@ const styles = {
   cardTitle: {
     margin: 0,
     fontSize: '18px',
-    color: '#333'
+    color: 'var(--pico-color)'
   },
   price: {
     fontSize: '20px',
@@ -187,7 +187,7 @@ const styles = {
   },
   cardBody: {
     fontSize: '14px',
-    color: '#666'
+    color: 'var(--pico-muted-color)'
   },
   cardFooter: {
     marginTop: '15px',

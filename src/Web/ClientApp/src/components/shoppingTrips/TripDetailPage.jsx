@@ -218,16 +218,16 @@ const styles = {
   title: {
     margin: 0,
     fontSize: '28px',
-    color: '#333'
+    color: 'var(--pico-color)'
   },
   card: {
     padding: '16px',
-    border: '1px solid #ddd',
+    border: '1px solid var(--pico-muted-border-color)',
     borderRadius: '8px',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--pico-card-background-color)',
     marginBottom: '20px',
     fontSize: '16px',
-    color: '#555'
+    color: 'var(--pico-muted-color)'
   },
   form: {
     display: 'flex',
@@ -235,16 +235,16 @@ const styles = {
     alignItems: 'flex-end',
     marginBottom: '20px',
     padding: '16px',
-    border: '1px solid #ddd',
+    border: '1px solid var(--pico-muted-border-color)',
     borderRadius: '8px',
-    backgroundColor: '#fff'
+    backgroundColor: 'var(--pico-card-background-color)'
   },
   field: {
     display: 'flex',
     flexDirection: 'column',
     gap: '4px',
     fontSize: '14px',
-    color: '#555'
+    color: 'var(--pico-muted-color)'
   },
   addButton: {
     padding: '10px 20px',
@@ -257,30 +257,30 @@ const styles = {
   },
   sectionTitle: {
     fontSize: '20px',
-    color: '#333',
+    color: 'var(--pico-color)',
     margin: '20px 0 12px 0'
   },
   empty: {
-    color: '#777',
+    color: 'var(--pico-muted-color)',
     fontStyle: 'italic'
   },
   table: {
     width: '100%',
     borderCollapse: 'collapse',
-    backgroundColor: '#fff',
-    border: '1px solid #ddd',
+    backgroundColor: 'var(--pico-card-background-color)',
+    border: '1px solid var(--pico-muted-border-color)',
     borderRadius: '8px'
   },
   th: {
     textAlign: 'left',
     padding: '10px 12px',
-    borderBottom: '2px solid #ddd',
-    color: '#333'
+    borderBottom: '2px solid var(--pico-muted-border-color)',
+    color: 'var(--pico-color)'
   },
   td: {
     padding: '10px 12px',
-    borderBottom: '1px solid #eee',
-    color: '#555'
+    borderBottom: '1px solid var(--pico-muted-border-color)',
+    color: 'var(--pico-muted-color)'
   },
   errorMessage: {
     padding: '12px',

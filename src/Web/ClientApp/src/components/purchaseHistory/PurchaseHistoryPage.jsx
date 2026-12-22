@@ -211,7 +211,7 @@ const styles = {
   title: {
     margin: '0 0 20px 0',
     fontSize: '28px',
-    color: '#333'
+    color: 'var(--pico-color)'
   },
   form: {
     display: 'flex',
@@ -220,16 +220,16 @@ const styles = {
     flexWrap: 'wrap',
     marginBottom: '24px',
     padding: '16px',
-    border: '1px solid #ddd',
+    border: '1px solid var(--pico-muted-border-color)',
     borderRadius: '8px',
-    backgroundColor: '#fff'
+    backgroundColor: 'var(--pico-card-background-color)'
   },
   field: {
     display: 'flex',
     flexDirection: 'column',
     gap: '4px',
     fontSize: '14px',
-    color: '#555'
+    color: 'var(--pico-muted-color)'
   },
   applyButton: {
     padding: '10px 20px',
@@ -252,9 +252,9 @@ const styles = {
   summaryPanel: {
     marginBottom: '24px',
     padding: '16px',
-    border: '1px solid #ddd',
+    border: '1px solid var(--pico-muted-border-color)',
     borderRadius: '8px',
-    backgroundColor: '#fff'
+    backgroundColor: 'var(--pico-card-background-color)'
   },
   summaryStats: {
     display: 'flex',
@@ -273,7 +273,7 @@ const styles = {
   },
   statLabel: {
     fontSize: '13px',
-    color: '#777'
+    color: 'var(--pico-muted-color)'
   },
   topProducts: {
     marginTop: '8px'
@@ -281,7 +281,7 @@ const styles = {
   topProductsTitle: {
     margin: '0 0 8px 0',
     fontSize: '16px',
-    color: '#333'
+    color: 'var(--pico-color)'
   },
   table: {
     width: '100%',
@@ -291,16 +291,16 @@ const styles = {
   th: {
     textAlign: 'left',
     padding: '6px 8px',
-    borderBottom: '2px solid #ddd',
-    color: '#555'
+    borderBottom: '2px solid var(--pico-muted-border-color)',
+    color: 'var(--pico-muted-color)'
   },
   td: {
     padding: '6px 8px',
-    borderBottom: '1px solid #eee',
-    color: '#333'
+    borderBottom: '1px solid var(--pico-muted-border-color)',
+    color: 'var(--pico-color)'
   },
   empty: {
-    color: '#777',
+    color: 'var(--pico-muted-color)',
     fontStyle: 'italic'
   },
   list: {
@@ -310,9 +310,9 @@ const styles = {
   },
   card: {
     padding: '16px',
-    border: '1px solid #ddd',
+    border: '1px solid var(--pico-muted-border-color)',
     borderRadius: '8px',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--pico-card-background-color)',
     cursor: 'pointer',
     boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
   },
@@ -324,7 +324,7 @@ const styles = {
   cardTitle: {
     fontSize: '16px',
     fontWeight: 'bold',
-    color: '#333'
+    color: 'var(--pico-color)'
   },
   cardTotal: {
     fontSize: '16px',
@@ -334,12 +334,12 @@ const styles = {
   cardMeta: {
     margin: '6px 0 0 0',
     fontSize: '14px',
-    color: '#777'
+    color: 'var(--pico-muted-color)'
   },
   cardNote: {
     margin: '6px 0 0 0',
     fontSize: '14px',
-    color: '#555'
+    color: 'var(--pico-muted-color)'
   },
   errorMessage: {
     padding: '12px',

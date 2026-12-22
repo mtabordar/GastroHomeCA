@@ -27,7 +27,11 @@ export function ViewProductPage() {
         const history = await priceHistoryClient.priceHistory(parseInt(id));
         setPriceHistory(history || []);
       } catch (err) {
-        setError(err.message || 'Failed to load product');
+        if (err && err.status === 404) {
+          setError('Product not found');
+        } else {
+          setError(err.message || 'Failed to load product');
+        }
       } finally {
         setLoading(false);
       }
@@ -44,14 +48,14 @@ export function ViewProductPage() {
     try {
       const productsClient = new ProductsClient(null, httpClient);
       await productsClient.productsDELETE(parseInt(id));
-      navigate('/product');
+      navigate('/products');
     } catch (err) {
       setError(err.message || 'Failed to delete product');
     }
   };
 
   const handleBack = () => {
-    navigate('/product');
+    navigate('/products');
   };
 
   if (loading) {
@@ -171,32 +175,32 @@ const styles = {
   title: {
     margin: 0,
     fontSize: '28px',
-    color: '#333'
+    color: 'var(--pico-color)'
   },
   card: {
-    border: '1px solid #ddd',
+    border: '1px solid var(--pico-muted-border-color)',
     borderRadius: '8px',
     padding: '25px',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--pico-card-background-color)',
     boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
   },
   cardBody: {
     fontSize: '16px',
-    color: '#555',
+    color: 'var(--pico-muted-color)',
     lineHeight: '1.8'
   },
   historySection: {
     marginTop: '20px',
     paddingTop: '20px',
-    borderTop: '1px solid #ddd'
+    borderTop: '1px solid var(--pico-muted-border-color)'
   },
   historyTitle: {
     fontSize: '20px',
-    color: '#333',
+    color: 'var(--pico-color)',
     margin: '0 0 12px 0'
   },
   historyEmpty: {
-    color: '#777',
+    color: 'var(--pico-muted-color)',
     fontStyle: 'italic'
   },
   historyTable: {
@@ -206,13 +210,13 @@ const styles = {
   historyTh: {
     textAlign: 'left',
     padding: '8px 12px',
-    borderBottom: '2px solid #ddd',
-    color: '#333'
+    borderBottom: '2px solid var(--pico-muted-border-color)',
+    color: 'var(--pico-color)'
   },
   historyTd: {
     padding: '8px 12px',
-    borderBottom: '1px solid #eee',
-    color: '#555'
+    borderBottom: '1px solid var(--pico-muted-border-color)',
+    color: 'var(--pico-muted-color)'
   },
   cardFooter: {
     display: 'flex',

@@ -29,8 +29,9 @@ export function CreateProductPage() {
       }
     });
 
-    if (formData.CurrentPrice < 0) {
-      newErrors.CurrentPrice = 'Price cannot be negative';
+    const price = Number(formData.CurrentPrice);
+    if (!Number.isFinite(price) || price <= 0) {
+      newErrors.CurrentPrice = 'Price must be greater than 0';
     }
 
     const barcodePattern = /^[0-9\s-]*$/;
@@ -74,7 +75,7 @@ export function CreateProductPage() {
       setErrorMessage('');
 
       setTimeout(() => {
-        navigate('/product');
+        navigate('/products');
       }, 1500);
     } catch (error) {
       setSuccessMessage('');
@@ -93,7 +94,7 @@ export function CreateProductPage() {
   };
 
   const handleCancel = () => {
-    navigate('/product');
+    navigate('/products');
   };
 
   return (
@@ -173,7 +174,6 @@ export function CreateProductPage() {
             onChange={handleChange}
             placeholder="0.00"
             step="0.01"
-            min="0"
             disabled={isSubmitting}
           />
           {errors.CurrentPrice && <span style={styles.errorText}>{errors.CurrentPrice}</span>}
@@ -210,7 +210,7 @@ const styles = {
   title: {
     textAlign: 'center',
     marginBottom: '30px',
-    color: '#333'
+    color: 'var(--pico-color)'
   },
   successMessage: {
     padding: '15px',
@@ -241,12 +241,12 @@ const styles = {
   label: {
     fontWeight: '600',
     fontSize: '14px',
-    color: '#333'
+    color: 'var(--pico-color)'
   },
   input: {
     padding: '12px',
     fontSize: '16px',
-    border: '1px solid #ddd',
+    border: '1px solid var(--pico-muted-border-color)',
     borderRadius: '4px',
     transition: 'border-color 0.2s'
   },
