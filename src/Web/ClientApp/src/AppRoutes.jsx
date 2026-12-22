@@ -4,6 +4,8 @@ import { ProductListPage } from "./components/product";
 import { EditProductPage } from "./components/product";
 import { TripsPage } from "./components/shoppingTrips";
 import { TripDetailPage } from "./components/shoppingTrips";
+import { ShoppingListsPage } from "./components/shoppingLists";
+import { ShoppingListDetailPage } from "./components/shoppingLists";
 import { PurchaseHistoryPage } from "./components/purchaseHistory";
 import { RecommendationsPage } from "./components/recommendations";
 import { NotFoundPage } from "./components/NotFoundPage";
@@ -32,6 +34,14 @@ const AppRoutes = [
   {
     path: '/product/:id/edit',
     element: <EditProductPage />
+  },
+  {
+    path: '/shopping-lists',
+    element: <ShoppingListsPage />
+  },
+  {
+    path: '/shopping-lists/:id',
+    element: <ShoppingListDetailPage />
   },
   {
     path: '/trips',

@@ -498,6 +498,253 @@ export class RecommendationsClient {
     }
 }
 
+export class ShoppingListsClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * Create a new shopping list
+     * @return Created
+     */
+    createShoppingList(body: CreateShoppingListCommand): Promise<number> {
+        let url_ = this.baseUrl + "/api/ShoppingLists";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateShoppingList(_response);
+        });
+    }
+
+    protected processCreateShoppingList(response: Response): Promise<number> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 201) {
+            return response.text().then((_responseText) => {
+            let result201: any = null;
+            let resultData201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result201 = resultData201 !== undefined ? resultData201 : null as any;
+    
+            return result201;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<number>(null as any);
+    }
+
+    /**
+     * List all shopping lists
+     * @return OK
+     */
+    shoppingListsAll(): Promise<ShoppingListSummaryDto[]> {
+        let url_ = this.baseUrl + "/api/ShoppingLists";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processShoppingListsAll(_response);
+        });
+    }
+
+    protected processShoppingListsAll(response: Response): Promise<ShoppingListSummaryDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ShoppingListSummaryDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ShoppingListSummaryDto[]>(null as any);
+    }
+
+    /**
+     * Get a shopping list by ID
+     * @return OK
+     */
+    shoppingLists(id: number): Promise<ShoppingListDto> {
+        let url_ = this.baseUrl + "/api/ShoppingLists/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processShoppingLists(_response);
+        });
+    }
+
+    protected processShoppingLists(response: Response): Promise<ShoppingListDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ShoppingListDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ShoppingListDto>(null as any);
+    }
+
+    /**
+     * Add an item to a shopping list
+     * @return Created
+     */
+    items(id: number, body: AddShoppingListItemCommand): Promise<number> {
+        let url_ = this.baseUrl + "/api/ShoppingLists/{id}/items";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processItems(_response);
+        });
+    }
+
+    protected processItems(response: Response): Promise<number> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 201) {
+            return response.text().then((_responseText) => {
+            let result201: any = null;
+            let resultData201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result201 = resultData201 !== undefined ? resultData201 : null as any;
+    
+            return result201;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<number>(null as any);
+    }
+
+    /**
+     * Mark or unmark a shopping list item as purchased
+     * @return OK
+     */
+    purchased(itemId: number, body: SetShoppingListItemPurchasedCommand): Promise<void> {
+        let url_ = this.baseUrl + "/api/ShoppingLists/items/{itemId}/purchased";
+        if (itemId === undefined || itemId === null)
+            throw new globalThis.Error("The parameter 'itemId' must be defined.");
+        url_ = url_.replace("{itemId}", encodeURIComponent("" + itemId));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processPurchased(_response);
+        });
+    }
+
+    protected processPurchased(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+}
+
 export class ShoppingTripsClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
     private baseUrl: string;
@@ -653,7 +900,7 @@ export class ShoppingTripsClient {
      * Add a purchased item to a shopping trip
      * @return Created
      */
-    items(id: number, body: AddShoppingTripItemCommand): Promise<number> {
+    items2(id: number, body: AddShoppingTripItemCommand): Promise<number> {
         let url_ = this.baseUrl + "/api/ShoppingTrips/{id}/items";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -672,11 +919,11 @@ export class ShoppingTripsClient {
         };
 
         return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processItems(_response);
+            return this.processItems2(_response);
         });
     }
 
-    protected processItems(response: Response): Promise<number> {
+    protected processItems2(response: Response): Promise<number> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
         if (status === 201) {
@@ -698,6 +945,66 @@ export class ShoppingTripsClient {
         }
         return Promise.resolve<number>(null as any);
     }
+}
+
+export class AddShoppingListItemCommand implements IAddShoppingListItemCommand {
+    shoppingListId?: number;
+    productId?: number;
+    quantity?: number;
+    note?: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IAddShoppingListItemCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.shoppingListId = _data["shoppingListId"];
+            this.productId = _data["productId"];
+            this.quantity = _data["quantity"];
+            this.note = _data["note"];
+        }
+    }
+
+    static fromJS(data: any): AddShoppingListItemCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new AddShoppingListItemCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["shoppingListId"] = this.shoppingListId;
+        data["productId"] = this.productId;
+        data["quantity"] = this.quantity;
+        data["note"] = this.note;
+        return data;
+    }
+}
+
+export interface IAddShoppingListItemCommand {
+    shoppingListId?: number;
+    productId?: number;
+    quantity?: number;
+    note?: string | undefined;
+
+    [key: string]: any;
 }
 
 export class AddShoppingTripItemCommand implements IAddShoppingTripItemCommand {
@@ -816,6 +1123,54 @@ export interface ICreateProductCommand {
     category?: string;
     barcode?: string | undefined;
     currentPrice?: number;
+
+    [key: string]: any;
+}
+
+export class CreateShoppingListCommand implements ICreateShoppingListCommand {
+    name?: string;
+
+    [key: string]: any;
+
+    constructor(data?: ICreateShoppingListCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.name = _data["name"];
+        }
+    }
+
+    static fromJS(data: any): CreateShoppingListCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateShoppingListCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["name"] = this.name;
+        return data;
+    }
+}
+
+export interface ICreateShoppingListCommand {
+    name?: string;
 
     [key: string]: any;
 }
@@ -1420,6 +1775,266 @@ export interface IRecommendationsDto {
     quantityTrends?: ProductRecommendationDto[];
     priceDrops?: ProductRecommendationDto[];
     runningOutSoon?: ProductRecommendationDto[];
+
+    [key: string]: any;
+}
+
+export class SetShoppingListItemPurchasedCommand implements ISetShoppingListItemPurchasedCommand {
+    id?: number;
+    isPurchased?: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: ISetShoppingListItemPurchasedCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.isPurchased = _data["isPurchased"];
+        }
+    }
+
+    static fromJS(data: any): SetShoppingListItemPurchasedCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new SetShoppingListItemPurchasedCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["isPurchased"] = this.isPurchased;
+        return data;
+    }
+}
+
+export interface ISetShoppingListItemPurchasedCommand {
+    id?: number;
+    isPurchased?: boolean;
+
+    [key: string]: any;
+}
+
+export class ShoppingListDto implements IShoppingListDto {
+    id?: number;
+    name?: string;
+    createdDate?: Date;
+    items?: ShoppingListItemDto[];
+    itemCount?: number;
+    purchasedCount?: number;
+
+    [key: string]: any;
+
+    constructor(data?: IShoppingListDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.createdDate = _data["createdDate"] ? new Date(_data["createdDate"].toString()) : undefined as any;
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(ShoppingListItemDto.fromJS(item));
+            }
+            this.itemCount = _data["itemCount"];
+            this.purchasedCount = _data["purchasedCount"];
+        }
+    }
+
+    static fromJS(data: any): ShoppingListDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ShoppingListDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["createdDate"] = this.createdDate ? this.createdDate.toISOString() : undefined as any;
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["itemCount"] = this.itemCount;
+        data["purchasedCount"] = this.purchasedCount;
+        return data;
+    }
+}
+
+export interface IShoppingListDto {
+    id?: number;
+    name?: string;
+    createdDate?: Date;
+    items?: ShoppingListItemDto[];
+    itemCount?: number;
+    purchasedCount?: number;
+
+    [key: string]: any;
+}
+
+export class ShoppingListItemDto implements IShoppingListItemDto {
+    id?: number;
+    productId?: number;
+    productName?: string;
+    quantity?: number;
+    note?: string | undefined;
+    isPurchased?: boolean;
+
+    [key: string]: any;
+
+    constructor(data?: IShoppingListItemDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.productId = _data["productId"];
+            this.productName = _data["productName"];
+            this.quantity = _data["quantity"];
+            this.note = _data["note"];
+            this.isPurchased = _data["isPurchased"];
+        }
+    }
+
+    static fromJS(data: any): ShoppingListItemDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ShoppingListItemDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["productId"] = this.productId;
+        data["productName"] = this.productName;
+        data["quantity"] = this.quantity;
+        data["note"] = this.note;
+        data["isPurchased"] = this.isPurchased;
+        return data;
+    }
+}
+
+export interface IShoppingListItemDto {
+    id?: number;
+    productId?: number;
+    productName?: string;
+    quantity?: number;
+    note?: string | undefined;
+    isPurchased?: boolean;
+
+    [key: string]: any;
+}
+
+export class ShoppingListSummaryDto implements IShoppingListSummaryDto {
+    id?: number;
+    name?: string;
+    createdDate?: Date;
+    itemCount?: number;
+    purchasedCount?: number;
+
+    [key: string]: any;
+
+    constructor(data?: IShoppingListSummaryDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.name = _data["name"];
+            this.createdDate = _data["createdDate"] ? new Date(_data["createdDate"].toString()) : undefined as any;
+            this.itemCount = _data["itemCount"];
+            this.purchasedCount = _data["purchasedCount"];
+        }
+    }
+
+    static fromJS(data: any): ShoppingListSummaryDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ShoppingListSummaryDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["name"] = this.name;
+        data["createdDate"] = this.createdDate ? this.createdDate.toISOString() : undefined as any;
+        data["itemCount"] = this.itemCount;
+        data["purchasedCount"] = this.purchasedCount;
+        return data;
+    }
+}
+
+export interface IShoppingListSummaryDto {
+    id?: number;
+    name?: string;
+    createdDate?: Date;
+    itemCount?: number;
+    purchasedCount?: number;
 
     [key: string]: any;
 }

@@ -12,5 +12,9 @@ public interface IApplicationDbContext
 
     DbSet<ShoppingTripItem> ShoppingTripItems { get; }
 
+    DbSet<ShoppingList> ShoppingLists { get; }
+
+    DbSet<ShoppingListItem> ShoppingListItems { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

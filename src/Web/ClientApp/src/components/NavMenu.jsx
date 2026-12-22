@@ -12,6 +12,7 @@ export function NavMenu() {
           <li><Link to="/">Home</Link></li>
           <li><Link to="/product">Create</Link></li>
           <li><Link to="/products">Products</Link></li>
+          <li><Link to="/shopping-lists">Lists</Link></li>
           <li><Link to="/trips">Trips</Link></li>
           <li><Link to="/purchase-history">History</Link></li>
           <li><Link to="/recommendations">Recommendations</Link></li>

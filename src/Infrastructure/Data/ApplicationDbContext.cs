@@ -17,6 +17,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
     public DbSet<ShoppingTripItem> ShoppingTripItems => Set<ShoppingTripItem>();
 
+    public DbSet<ShoppingList> ShoppingLists => Set<ShoppingList>();
+
+    public DbSet<ShoppingListItem> ShoppingListItems => Set<ShoppingListItem>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

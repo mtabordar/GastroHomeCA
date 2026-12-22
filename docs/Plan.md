@@ -13,9 +13,10 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 - **Viajes de Compra:** Crear viajes con fecha y nota, agregar productos comprados con cantidad y precio pagado, totales por viaje, lista con resumen de gastos y detalle con artículos (`/api/ShoppingTrips`)
 - **Historial de Compras:** Consulta de todas las compras registradas en viajes de compra con filtros por rango de fechas, producto y viaje (`GET /api/PurchaseHistory`); resumen con total gastado, conteos y frecuencia de compras por producto (`GET /api/PurchaseHistory/summary`); página de historial en el frontend (`/purchase-history`)
 - **Recomendaciones Inteligentes:** Sugerencias basadas en patrones del historial de compras (`GET /api/Recommendations`): productos frecuentes, productos atrasados respecto a su intervalo habitual, tendencias de cantidad creciente, bajadas de precio y productos por agotarse; página en el frontend (`/recommendations`)
+- **Listas de Compras:** Crear listas con nombre, agregar productos con cantidad y notas, marcar/desmarcar como comprados, progreso por lista (`/api/ShoppingLists`); páginas en el frontend (`/shopping-lists` y `/shopping-lists/:id`)
 
 ### 🔲 En progreso
-- **Listas de Compras:** Crear listas de compras con nombre, agregar productos, marcar como comprados, cantidad y notas (estructura de carpetas creada en `src/Application/ShoppingLists`, sin implementar)
+- (ninguno adicional)
 
 ### 🔲 Pendientes
 - (ninguno adicional; ver "Funcionalidades Pendientes" de Productos y prioridades abajo)
@@ -92,11 +93,13 @@ Sugerir productos para comprar basándose en el historial y patrones del usuario
 
 ## 5. Mejoras a Funcionalidades Existentes
 
-### Listas de Compras 🔲 (en progreso)
-- Crear listas de compras con nombre
-- Agregar productos a la lista de compra
-- Marcar productos como comprados
-- Lista de compras persistente entre viajes
+### Listas de Compras ✅
+
+### Requisitos Funcionales (implementados)
+- Crear listas de compras con nombre (`POST /api/ShoppingLists`)
+- Agregar productos a la lista de compra con cantidad y notas (`POST /api/ShoppingLists/{id}/items`)
+- Marcar/desmarcar productos como comprados (`PUT /api/ShoppingLists/items/{itemId}/purchased`)
+- Lista de compras persistente entre viajes (`GET /api/ShoppingLists`, `GET /api/ShoppingLists/{id}`)
 - Cantidad y notas por producto
 
 ### Autenticación ❌ (removida)
