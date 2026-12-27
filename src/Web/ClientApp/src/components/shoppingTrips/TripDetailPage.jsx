@@ -125,6 +125,12 @@ export function TripDetailPage() {
             <div className="info-value">{trip.note}</div>
           </div>
         )}
+        {trip.storeName && (
+          <div>
+            <div className="info-label">Store</div>
+            <div className="info-value">{trip.storeName}</div>
+          </div>
+        )}
         <div>
           <div className="info-label">Total</div>
           <div className="info-value price">${trip.total.toFixed(2)}</div>

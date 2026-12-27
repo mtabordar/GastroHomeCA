@@ -24,5 +24,13 @@ public class ShoppingTripConfiguration : IEntityTypeConfiguration<ShoppingTrip>
 
         builder.Property(e => e.Note)
             .HasMaxLength(500);
+
+        builder.Property(e => e.StoreId)
+            .HasColumnName("store_id");
+
+        builder.HasOne<Store>()
+            .WithMany()
+            .HasForeignKey(e => e.StoreId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -9,6 +9,7 @@ import {
   Sparkles,
   ListChecks,
   ClipboardList,
+  Store,
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -27,6 +28,7 @@ const links = [
     match: (p) => p.startsWith('/products') || /^\/product\/\d+/.test(p),
   },
   { to: '/categories', label: 'Categories', icon: ListChecks, match: (p) => p.startsWith('/categories') },
+  { to: '/stores', label: 'Stores', icon: Store, match: (p) => p.startsWith('/stores') },
   { to: '/shopping-lists', label: 'Lists', icon: ClipboardList, match: (p) => p.startsWith('/shopping-lists') },
   { to: '/trips', label: 'Trips', icon: ShoppingBag, match: (p) => p.startsWith('/trips') },
   { to: '/purchase-history', label: 'History', icon: History, match: (p) => p.startsWith('/purchase-history') },

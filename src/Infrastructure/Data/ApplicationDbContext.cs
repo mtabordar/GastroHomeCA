@@ -13,6 +13,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
     public DbSet<Category> Categories => Set<Category>();
 
+    public DbSet<Store> Stores => Set<Store>();
+
     public DbSet<PriceHistory> PriceHistories => Set<PriceHistory>();
 
     public DbSet<ShoppingTrip> ShoppingTrips => Set<ShoppingTrip>();

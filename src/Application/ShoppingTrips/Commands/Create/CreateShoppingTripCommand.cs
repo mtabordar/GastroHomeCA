@@ -9,4 +9,5 @@ public record CreateShoppingTripCommand : IRequest<int>
 {
     public DateTime TripDate { get; init; }
     public string? Note { get; init; }
+    public int? StoreId { get; init; }
 }

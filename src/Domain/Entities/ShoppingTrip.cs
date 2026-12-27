@@ -11,15 +11,18 @@ public class ShoppingTrip : BaseEntity
 
     public string? Note { get; private set; }
 
+    public int? StoreId { get; private set; }
+
     /// <summary>
     /// Creates a new shopping trip.
     /// </summary>
-    public void Create(DateTime tripDate, string? note = null)
+    public void Create(DateTime tripDate, string? note = null, int? storeId = null)
     {
         if (tripDate == default) throw new ArgumentException("Trip date is required.", nameof(tripDate));
 
         TripDate = tripDate.Date;
         Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        StoreId = storeId;
     }
 
     /// <summary>

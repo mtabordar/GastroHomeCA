@@ -10,11 +10,12 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 ### ✅ Implementados
 - **Gestión de Productos:** Crear, editar y eliminar productos (nombre, categoría, código de barras, precio actual), con validación de códigos de barras duplicados
 - **Historial de Precios:** Registro automático cada vez que se compra un producto (al agregar un artículo a un viaje de compra, con el precio pagado); visualización en el detalle del producto (`GET /api/PriceHistory/{productId}`)
-- **Viajes de Compra:** Crear viajes con fecha y nota, agregar productos comprados con cantidad y precio pagado, totales por viaje, lista con resumen de gastos y detalle con artículos (`/api/ShoppingTrips`)
+- **Viajes de Compra:** Crear viajes con fecha, nota y tienda opcional, agregar productos comprados con cantidad y precio pagado, totales por viaje, lista con resumen de gastos y detalle con artículos (`/api/ShoppingTrips`)
 - **Historial de Compras:** Consulta de todas las compras registradas en viajes de compra con filtros por rango de fechas, producto y viaje (`GET /api/PurchaseHistory`); resumen con total gastado, conteos y frecuencia de compras por producto (`GET /api/PurchaseHistory/summary`); página de historial en el frontend (`/purchase-history`)
 - **Recomendaciones Inteligentes:** Sugerencias basadas en patrones del historial de compras (`GET /api/Recommendations`): productos frecuentes, productos atrasados respecto a su intervalo habitual, tendencias de cantidad creciente, bajadas de precio y productos por agotarse; página en el frontend (`/recommendations`)
 - **Listas de Compras:** Crear listas con nombre, agregar productos con cantidad y notas, marcar/desmarcar como comprados, progreso por lista (`/api/ShoppingLists`); páginas en el frontend (`/shopping-lists` y `/shopping-lists/:id`)
 - **Gestión de Categorías:** CRUD de categorías predefinidas con nombre único (`/api/Categories`); página de gestión en el frontend (`/categories`); los formularios de producto seleccionan categoría desde la lista en lugar de texto libre; no se puede eliminar una categoría en uso por productos
+- **Gestión de Tiendas:** CRUD de tiendas con nombre único (`/api/Stores`); página de gestión en el frontend (`/stores`); los viajes de compra pueden asociar una tienda opcional; no se puede eliminar una tienda usada por viajes de compra
 
 
 ---

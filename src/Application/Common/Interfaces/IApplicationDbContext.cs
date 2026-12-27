@@ -8,6 +8,8 @@ public interface IApplicationDbContext
 
     DbSet<Category> Categories { get; }
 
+    DbSet<Store> Stores { get; }
+
     DbSet<PriceHistory> PriceHistories { get; }
 
     DbSet<ShoppingTrip> ShoppingTrips { get; }

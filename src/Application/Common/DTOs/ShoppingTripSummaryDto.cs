@@ -8,6 +8,8 @@ public class ShoppingTripSummaryDto
     public int Id { get; init; }
     public DateTime TripDate { get; init; }
     public string? Note { get; init; }
+    public int? StoreId { get; init; }
+    public string? StoreName { get; init; }
     public int ItemCount { get; init; }
     public decimal Total { get; init; }
 }

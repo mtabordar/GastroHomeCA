@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingTripsClient } from '../../web-api-client';
+import { ShoppingTripsClient, StoresClient } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
 import { ShoppingBag } from 'lucide-react';
 import { EmptyState } from '../ui';
@@ -10,9 +10,10 @@ const httpClient = createSingletonHttpClient();
 export function TripsPage() {
   const navigate = useNavigate();
   const [trips, setTrips] = useState([]);
+  const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [formData, setFormData] = useState({ TripDate: '', Note: '' });
+  const [formData, setFormData] = useState({ TripDate: '', Note: '', StoreId: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
@@ -32,6 +33,17 @@ export function TripsPage() {
 
   useEffect(() => {
     fetchTrips();
+
+    const fetchStores = async () => {
+      try {
+        const storesClient = new StoresClient(null, httpClient);
+        const result = await storesClient.storesAll();
+        setStores(result || []);
+      } catch {
+        setStores([]);
+      }
+    };
+    fetchStores();
   }, []);
 
   const handleSubmit = async (e) => {
@@ -49,11 +61,12 @@ export function TripsPage() {
       const client = new ShoppingTripsClient(null, httpClient);
       const tripId = await client.createShoppingTrip({
         tripDate: formData.TripDate,
-        note: formData.Note || null
+        note: formData.Note || null,
+        storeId: formData.StoreId ? parseInt(formData.StoreId) : null
       });
 
       setSuccessMessage('Shopping trip created!');
-      setFormData({ TripDate: '', Note: '' });
+      setFormData({ TripDate: '', Note: '', StoreId: '' });
       setError('');
       navigate(`/trips/${tripId}`);
     } catch (err) {
@@ -89,6 +102,23 @@ export function TripsPage() {
             value={formData.TripDate}
             onChange={(e) => setFormData({ ...formData, TripDate: e.target.value })}
           />
+        </div>
+        <div className="field">
+          <label htmlFor="tripStore">
+            Store <span className="muted">(optional)</span>
+          </label>
+          <select
+            id="tripStore"
+            value={formData.StoreId}
+            onChange={(e) => setFormData({ ...formData, StoreId: e.target.value })}
+          >
+            <option value="">No store</option>
+            {stores.map((store) => (
+              <option key={store.id} value={store.id}>
+                {store.name}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="field grow">
           <label htmlFor="tripNote">
@@ -130,6 +160,7 @@ export function TripsPage() {
               </div>
               <p className="pc-meta">
                 {new Date(trip.tripDate).toLocaleDateString()} · {trip.itemCount} items
+                {trip.storeName ? ` · ${trip.storeName}` : ''}
               </p>
               {trip.note && <p className="pc-meta">{trip.note}</p>}
             </article>

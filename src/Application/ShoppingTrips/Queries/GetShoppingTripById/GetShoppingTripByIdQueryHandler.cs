@@ -28,6 +28,15 @@ public class GetShoppingTripByIdQueryHandler(IApplicationDbContext context)
             .Where(p => productIds.Contains(p.Id))
             .ToDictionaryAsync(p => p.Id, p => p.Name, cancellationToken);
 
+        string? storeName = null;
+        if (trip.StoreId.HasValue)
+        {
+            storeName = await context.Stores
+                .Where(s => s.Id == trip.StoreId.Value)
+                .Select(s => s.Name)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
         var itemDtos = items
             .OrderBy(i => i.Id)
             .Select(i => new ShoppingTripItemDto
@@ -45,6 +54,8 @@ public class GetShoppingTripByIdQueryHandler(IApplicationDbContext context)
             Id = trip.Id,
             TripDate = trip.TripDate,
             Note = trip.Note,
+            StoreId = trip.StoreId,
+            StoreName = storeName,
             Items = itemDtos
         };
     }

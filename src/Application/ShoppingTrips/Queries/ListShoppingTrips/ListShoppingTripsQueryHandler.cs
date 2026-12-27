@@ -19,6 +19,12 @@ public class ListShoppingTripsQueryHandler(IApplicationDbContext context)
             .Where(i => tripIds.Contains(i.ShoppingTripId))
             .ToListAsync(cancellationToken);
 
+        var storeIds = trips.Select(t => t.StoreId).Where(id => id.HasValue).Select(id => id!.Value).Distinct().ToList();
+
+        var storeNames = await context.Stores
+            .Where(s => storeIds.Contains(s.Id))
+            .ToDictionaryAsync(s => s.Id, s => s.Name, cancellationToken);
+
         return trips.Select(t =>
         {
             var tripItems = items.Where(i => i.ShoppingTripId == t.Id).ToList();
@@ -27,6 +33,8 @@ public class ListShoppingTripsQueryHandler(IApplicationDbContext context)
                 Id = t.Id,
                 TripDate = t.TripDate,
                 Note = t.Note,
+                StoreId = t.StoreId,
+                StoreName = t.StoreId.HasValue ? storeNames.GetValueOrDefault(t.StoreId.Value) : null,
                 ItemCount = tripItems.Count,
                 Total = tripItems.Sum(i => i.Quantity * i.PricePaid)
             };
