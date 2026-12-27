@@ -16,16 +16,6 @@ Aplicación para gestionar productos, realizar listas de compras, hacer seguimie
 - **Listas de Compras:** Crear listas con nombre, agregar productos con cantidad y notas, marcar/desmarcar como comprados, progreso por lista (`/api/ShoppingLists`); páginas en el frontend (`/shopping-lists` y `/shopping-lists/:id`)
 - **Gestión de Categorías:** CRUD de categorías predefinidas con nombre único (`/api/Categories`); página de gestión en el frontend (`/categories`); los formularios de producto seleccionan categoría desde la lista en lugar de texto libre; no se puede eliminar una categoría en uso por productos
 
-### 🔲 En progreso
-- (ninguno adicional)
-
-### 🔲 Pendientes
-- (ninguno adicional; ver "Funcionalidades Pendientes" de Productos y prioridades abajo)
-
-### ❌ Removidas
-- **Listas de Tareas:** Removidas del proyecto (commit e7e222e)
-- **Autenticación:** API de usuarios y autenticación removidas (commit ee03bc2)
-- **Control de Inventario:** Removido del alcance (cantidad disponible de productos)
 
 ---
 
@@ -103,11 +93,6 @@ Sugerir productos para comprar basándose en el historial y patrones del usuario
 - Marcar/desmarcar productos como comprados (`PUT /api/ShoppingLists/items/{itemId}/purchased`)
 - Lista de compras persistente entre viajes (`GET /api/ShoppingLists`, `GET /api/ShoppingLists/{id}`)
 - Cantidad y notas por producto
-
-### Autenticación ❌ (removida)
-- La autenticación fue removida del proyecto; si se retoma en el futuro, incluir:
-  - Perfiles de usuario con preferencias
-  - Configuración de moneda y unidad de medida
 
 ---
 
