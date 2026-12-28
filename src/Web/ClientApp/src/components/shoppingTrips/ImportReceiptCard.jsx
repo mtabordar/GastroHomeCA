@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Tesseract from 'tesseract.js';
 import { ReceiptText } from 'lucide-react';
+import { StoresClient } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
 import { parseReceiptText } from './receiptParser';
 
@@ -9,10 +10,25 @@ const httpClient = createSingletonHttpClient();
 export function ImportReceiptCard({ onTripCreated }) {
   const [file, setFile] = useState(null);
   const [items, setItems] = useState([]);
+  const [stores, setStores] = useState([]);
+  const [storeId, setStoreId] = useState('');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [isScanning, setIsScanning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const fetchStores = async () => {
+      try {
+        const storesClient = new StoresClient(null, httpClient);
+        const result = await storesClient.storesAll();
+        setStores(result || []);
+      } catch {
+        setStores([]);
+      }
+    };
+    fetchStores();
+  }, []);
 
   const handleScan = async () => {
     if (!file) {
@@ -69,7 +85,8 @@ export function ImportReceiptCard({ onTripCreated }) {
             name: item.name,
             quantity: parseInt(item.quantity, 10) || 1,
             pricePaid: parseFloat(item.price) || 0
-          }))
+          })),
+          storeId: storeId ? parseInt(storeId) : null
         })
       });
 
@@ -82,6 +99,7 @@ export function ImportReceiptCard({ onTripCreated }) {
 
       setFile(null);
       setItems([]);
+      setStoreId('');
 
       if (result.skippedItems?.length > 0) {
         setError(
@@ -119,6 +137,23 @@ export function ImportReceiptCard({ onTripCreated }) {
             accept="image/*"
             onChange={(e) => setFile(e.target.files[0] || null)}
           />
+        </div>
+        <div className="field">
+          <label htmlFor="receiptStore">
+            Store <span className="muted">(optional)</span>
+          </label>
+          <select
+            id="receiptStore"
+            value={storeId}
+            onChange={(e) => setStoreId(e.target.value)}
+          >
+            <option value="">No store</option>
+            {stores.map((store) => (
+              <option key={store.id} value={store.id}>
+                {store.name}
+              </option>
+            ))}
+          </select>
         </div>
         <button type="button" onClick={handleScan} disabled={isScanning || !file}>
           {isScanning ? 'Reading…' : 'Scan Receipt'}

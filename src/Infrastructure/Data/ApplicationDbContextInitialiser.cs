@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.EntityFrameworkCore;
+using GastroHomeCA.Domain.Entities;
 
 namespace GastroHomeCA.Infrastructure.Data;
 
@@ -56,10 +58,33 @@ public class ApplicationDbContextInitialiser
         }
     }
 
-    public Task TrySeedAsync()
+    public async Task TrySeedAsync()
     {
-        // Default data
-        // Seed, if necessary
-        return Task.CompletedTask;
+        var storeNames = new[]
+        {
+            "D1",
+            "Ara",
+            "Plaza Rionegro",
+            "Minimercado La union",
+            "Lacteos la Union"
+        };
+
+        var existingNames = await _context.Stores
+            .Select(s => s.Name)
+            .ToListAsync();
+
+        foreach (var name in storeNames)
+        {
+            if (existingNames.Contains(name))
+            {
+                continue;
+            }
+
+            var store = new Store();
+            store.Create(name);
+            _context.Stores.Add(store);
+        }
+
+        await _context.SaveChangesAsync();
     }
 }
