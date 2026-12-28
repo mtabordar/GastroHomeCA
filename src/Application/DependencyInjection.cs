@@ -9,8 +9,7 @@ public static class DependencyInjection
     private static readonly Type[] HandlerInterfaceTypes =
     [
         typeof(IRequestHandler<,>),
-        typeof(IRequestHandler<>),
-        typeof(INotificationHandler<>)
+        typeof(IRequestHandler<>)
     ];
 
     public static void AddApplicationServices(this IHostApplicationBuilder builder)

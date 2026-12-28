@@ -14,16 +14,6 @@ public class Mediator(IServiceProvider serviceProvider) : IMediator
         return await (Task<TResponse>)method.Invoke(this, [request, cancellationToken])!;
     }
 
-    public Task Publish<TNotification>(TNotification notification, CancellationToken cancellationToken = default)
-        where TNotification : Domain.Common.INotification
-    {
-        var handlers = serviceProvider
-            .GetServices(typeof(INotificationHandler<>).MakeGenericType(typeof(TNotification)))
-            .Cast<INotificationHandler<TNotification>>();
-
-        return Task.WhenAll(handlers.Select(handler => handler.Handle(notification, cancellationToken)));
-    }
-
     private async Task<TResponse> SendCore<TRequest, TResponse>(TRequest request, CancellationToken cancellationToken)
         where TRequest : IRequest<TResponse>
     {
