@@ -1,6 +1,7 @@
 using GastroHomeCA.Application.Common.DTOs;
 using GastroHomeCA.Application.ShoppingTrips.Commands.AddShoppingTripItem;
 using GastroHomeCA.Application.ShoppingTrips.Commands.Create;
+using GastroHomeCA.Application.ShoppingTrips.Commands.CreateFromReceipt;
 using GastroHomeCA.Application.ShoppingTrips.Queries.GetShoppingTripById;
 using GastroHomeCA.Application.ShoppingTrips.Queries.ListShoppingTrips;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -14,6 +15,7 @@ public class ShoppingTrips : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.MapPost(CreateShoppingTrip);
+        groupBuilder.MapPost("from-receipt", CreateShoppingTripFromReceipt);
         groupBuilder.MapGet("", ListShoppingTrips);
         groupBuilder.MapGet("/{id:int}", GetShoppingTrip);
         groupBuilder.MapPost("/{id:int}/items", AddShoppingTripItem);
@@ -25,6 +27,13 @@ public class ShoppingTrips : IEndpointGroup
     {
         var id = await sender.Send(command);
         return TypedResults.Created($"/api/ShoppingTrips/{id}", id);
+    }
+
+    [EndpointSummary("Create a shopping trip from a receipt")]
+    [EndpointDescription("Creates a shopping trip and adds every receipt line that fuzzy-matches a known product, ignoring lines that do not match. Records the paid price in each product's price history.")]
+    public static async Task<CreateShoppingTripFromReceiptResultDto> CreateShoppingTripFromReceipt(ISender sender, CreateShoppingTripFromReceiptCommand command)
+    {
+        return await sender.Send(command);
     }
 
     [EndpointSummary("List all shopping trips")]

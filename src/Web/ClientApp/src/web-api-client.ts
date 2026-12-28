@@ -1090,6 +1090,52 @@ export class ShoppingTripsClient {
     }
 
     /**
+     * Create a shopping trip from a receipt
+     * @return OK
+     */
+    fromReceipt(body: CreateShoppingTripFromReceiptCommand): Promise<CreateShoppingTripFromReceiptResultDto> {
+        let url_ = this.baseUrl + "/api/ShoppingTrips/from-receipt";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processFromReceipt(_response);
+        });
+    }
+
+    protected processFromReceipt(response: Response): Promise<CreateShoppingTripFromReceiptResultDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = CreateShoppingTripFromReceiptResultDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<CreateShoppingTripFromReceiptResultDto>(null as any);
+    }
+
+    /**
      * Get a shopping trip by ID
      * @return OK
      */
@@ -1815,6 +1861,142 @@ export interface ICreateShoppingTripCommand {
     [key: string]: any;
 }
 
+export class CreateShoppingTripFromReceiptCommand implements ICreateShoppingTripFromReceiptCommand {
+    items?: ReceiptLineDto[];
+    note?: string | undefined;
+    storeId?: number | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ICreateShoppingTripFromReceiptCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["items"])) {
+                this.items = [] as any;
+                for (let item of _data["items"])
+                    this.items!.push(ReceiptLineDto.fromJS(item));
+            }
+            this.note = _data["note"];
+            this.storeId = _data["storeId"];
+        }
+    }
+
+    static fromJS(data: any): CreateShoppingTripFromReceiptCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateShoppingTripFromReceiptCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.items)) {
+            data["items"] = [];
+            for (let item of this.items)
+                data["items"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["note"] = this.note;
+        data["storeId"] = this.storeId;
+        return data;
+    }
+}
+
+export interface ICreateShoppingTripFromReceiptCommand {
+    items?: ReceiptLineDto[];
+    note?: string | undefined;
+    storeId?: number | undefined;
+
+    [key: string]: any;
+}
+
+export class CreateShoppingTripFromReceiptResultDto implements ICreateShoppingTripFromReceiptResultDto {
+    tripId?: number;
+    addedItems?: ShoppingTripItemDto[];
+    skippedItems?: string[];
+
+    [key: string]: any;
+
+    constructor(data?: ICreateShoppingTripFromReceiptResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.tripId = _data["tripId"];
+            if (Array.isArray(_data["addedItems"])) {
+                this.addedItems = [] as any;
+                for (let item of _data["addedItems"])
+                    this.addedItems!.push(ShoppingTripItemDto.fromJS(item));
+            }
+            if (Array.isArray(_data["skippedItems"])) {
+                this.skippedItems = [] as any;
+                for (let item of _data["skippedItems"])
+                    this.skippedItems!.push(item);
+            }
+        }
+    }
+
+    static fromJS(data: any): CreateShoppingTripFromReceiptResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateShoppingTripFromReceiptResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["tripId"] = this.tripId;
+        if (Array.isArray(this.addedItems)) {
+            data["addedItems"] = [];
+            for (let item of this.addedItems)
+                data["addedItems"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.skippedItems)) {
+            data["skippedItems"] = [];
+            for (let item of this.skippedItems)
+                data["skippedItems"].push(item);
+        }
+        return data;
+    }
+}
+
+export interface ICreateShoppingTripFromReceiptResultDto {
+    tripId?: number;
+    addedItems?: ShoppingTripItemDto[];
+    skippedItems?: string[];
+
+    [key: string]: any;
+}
+
 export class CreateStoreCommand implements ICreateStoreCommand {
     name?: string;
 
@@ -2307,6 +2489,62 @@ export interface IPurchaseSummaryDto {
     productCount?: number;
     totalSpent?: number;
     topProducts?: ProductPurchaseFrequencyDto[];
+
+    [key: string]: any;
+}
+
+export class ReceiptLineDto implements IReceiptLineDto {
+    name?: string;
+    quantity?: number;
+    pricePaid?: number;
+
+    [key: string]: any;
+
+    constructor(data?: IReceiptLineDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.name = _data["name"];
+            this.quantity = _data["quantity"];
+            this.pricePaid = _data["pricePaid"];
+        }
+    }
+
+    static fromJS(data: any): ReceiptLineDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ReceiptLineDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["name"] = this.name;
+        data["quantity"] = this.quantity;
+        data["pricePaid"] = this.pricePaid;
+        return data;
+    }
+}
+
+export interface IReceiptLineDto {
+    name?: string;
+    quantity?: number;
+    pricePaid?: number;
 
     [key: string]: any;
 }

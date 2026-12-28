@@ -4,6 +4,7 @@ import { ShoppingTripsClient, StoresClient } from '../../web-api-client';
 import { createSingletonHttpClient } from '../../api-http-client';
 import { ShoppingBag } from 'lucide-react';
 import { EmptyState } from '../ui';
+import { ImportReceiptCard } from './ImportReceiptCard';
 
 const httpClient = createSingletonHttpClient();
 
@@ -136,6 +137,8 @@ export function TripsPage() {
           {isSubmitting ? 'Creating…' : 'Create Trip'}
         </button>
       </form>
+
+      <ImportReceiptCard onTripCreated={(tripId) => navigate(`/trips/${tripId}`)} />
 
       <div className="list-head">
         <h2>All trips</h2>
